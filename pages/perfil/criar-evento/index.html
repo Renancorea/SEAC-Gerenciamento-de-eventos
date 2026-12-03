@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEAC - Criar Evento</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <a href="../../organizador/index.html"><img src="../../imagens/SE AC.png" alt="SEAC"></a>
+  <a href="../perfil-org/index.html" class="usuario">☻ <span id="nomeTopo">Organizador</span> ⌄</a>
+</header>
+<section class="hero">
+  <h1>Olá, <span id="primeiroNome">Organizador</span>!</h1>
+  <h2>Organizador</h2>
+  <nav>
+    <a href="../../organizador/index.html">▦ Meus Eventos</a>
+    <a class="ativo" href="index.html">＋ Criar Evento</a>
+    <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
+    <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
+  </nav>
+</section>
+<main class="conteudo">
+  <h2>Criar novo evento</h2>
+  <form id="formEvento">
+    <label for="nome">NOME DO EVENTO</label>
+    <input id="nome" required maxlength="120">
+    <div class="duas">
+      <div><label for="tipo">TIPO</label><input id="tipo" required></div>
+      <div><label for="local">LOCAL</label><input id="local" required></div>
+    </div>
+    <label for="atividades">ATIVIDADES (SEPARADAS POR VÍRGULA)</label>
+    <input id="atividades" placeholder="Palestras, oficinas, minicursos...">
+    <div class="tres">
+      <div><label for="data">DATA</label><input id="data" type="date" required></div>
+      <div><label for="inicio">INÍCIO</label><input id="inicio" type="time" required></div>
+      <div><label for="termino">TÉRMINO</label><input id="termino" type="time" required></div>
+    </div>
+    <label for="descricao">DESCRIÇÃO</label>
+    <textarea id="descricao" required rows="4"></textarea>
+    <label for="vagas">NÚMERO DE VAGAS</label>
+    <input id="vagas" type="number" min="1" step="1" required>
+    <div class="botoes">
+      <button type="button" id="cancelar" class="cancelar">Cancelar</button>
+      <button type="submit" class="criar">Criar Evento</button>
+    </div>
+    <p id="mensagem" role="status"></p>
+  </form>
+</main>
+<footer><strong>SEAC</strong><p>Plataforma oficial de eventos científicos e acadêmicos do Instituto Federal Campus Cedro</p></footer>
+<script src="script.js"></script>
+</body>
+</html>

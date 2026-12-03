@@ -35,7 +35,7 @@ body {
 
 .capa {
     height: 300px;
-    background: linear-gradient(0deg, rgba(12, 49, 29, .88), rgba(0, 0, 0, .12)), url('/assets/fundoFloresta.png') center 48%/cover no-repeat;
+    background: linear-gradient(0deg, rgba(12, 49, 29, .88), rgba(0, 0, 0, .12)), url('../imagens/floresta.png') center 48%/cover no-repeat;
     color: #fff
 }
 
@@ -810,3 +810,6 @@ body {
         padding-right: 6% !important;
     }
 }
+.perfil-detalhes{margin-left:auto;display:flex;align-items:center;gap:8px;color:#8abd38;text-decoration:none;font-weight:600;padding:8px 12px;border-radius:22px}
+.perfil-detalhes:hover{background:#eff2e6}
+.topo{display:flex;align-items:center;justify-content:space-between}

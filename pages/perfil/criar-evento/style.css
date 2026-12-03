@@ -1,0 +1,21 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--verde:#193b24;--lima:#83b735;--fundo:#f0efe0;--branco:#fffefa}
+body{font-family:Arial,sans-serif;background:var(--fundo);color:#203d29}
+a{text-decoration:none;color:inherit}
+.topo{height:60px;background:var(--verde);display:flex;align-items:center;justify-content:space-between;padding:0 6%;color:white}
+.topo img{width:45px;height:45px;object-fit:contain}.usuario{display:flex;gap:9px;align-items:center;color:#f8f5e8}
+.hero{background:var(--verde);color:#f8f5e8;padding:48px max(6%,28px) 0}
+.hero h1{font:900 clamp(40px,5vw,62px) Georgia,serif}.hero h2{font:24px Georgia,serif;color:#bed18e;margin-top:5px}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}nav a{padding:10px 6px;color:#c1d395;border-bottom:3px solid transparent}nav a:hover,nav a.ativo{border-color:var(--lima);color:white}
+.conteudo{max-width:875px;margin:28px auto 90px;padding:0 18px}.conteudo h2{font: bold 26px Georgia,serif;margin-bottom:22px}
+form{background:var(--branco);border-radius:14px;padding:26px;display:grid;gap:10px}
+label{font-size:14px;color:#648747;margin-top:7px}
+input,textarea{width:100%;padding:12px 15px;border:1px solid #9bad83;border-radius:22px;background:var(--fundo);font:16px Arial;color:#403b35;outline:none}
+textarea{border-radius:15px;resize:vertical}input:focus,textarea:focus{border-color:var(--lima);box-shadow:0 0 0 2px #83b73525}
+.duas,.tres{display:grid;gap:20px}.duas{grid-template-columns:1fr 1fr}.tres{grid-template-columns:repeat(3,1fr)}
+.duas>div,.tres>div{display:grid;gap:10px}
+.botoes{display:flex;gap:25px;margin-top:22px}.botoes button{width:50%;padding:13px;border-radius:24px;font-size:16px;cursor:pointer}
+.cancelar{border:1px solid #d77979;background:transparent;color:#c34e4e}.criar{border:0;background:var(--lima);color:#203d29}.botoes button:hover{filter:brightness(.95)}
+#mensagem{color:#a33;font-size:14px}
+footer{background:var(--verde);color:#e5e9dc;padding:35px 11.7%;min-height:130px}footer p{margin-top:10px;color:#d1d9ca}
+@media(max-width:650px){.duas,.tres{grid-template-columns:1fr;gap:5px}.botoes{flex-direction:column;gap:12px}.botoes button{width:100%}nav{gap:9px;font-size:13px}form{padding:18px}}
