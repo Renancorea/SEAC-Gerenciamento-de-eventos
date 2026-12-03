@@ -27,12 +27,16 @@ const busca = document.getElementById("campoBusca");
 const tipo = document.getElementById("filtroTipo");
 const ordem = document.getElementById("ordenacao");
 const grade = document.getElementById("gradeEventos");
+const normalizar = texto => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+Array.from(grade.querySelectorAll(".evento-card")).forEach((card, indice) => {
+  card.dataset.ordemOriginal = String(indice);
+});
 function filtrarEventos() {
-  const termo = (busca?.value || "").toLocaleLowerCase("pt-BR");
-  const selecionado = tipo?.value || "todos";
-  let cards = Array.from(grade.querySelectorAll(".evento-card"));
+  const termo = normalizar(busca?.value || "");
+  const selecionado = normalizar(tipo?.value || "todos");
+  const cards = Array.from(grade.querySelectorAll(".evento-card"));
   cards.forEach(card => {
-    const texto = card.textContent.toLocaleLowerCase("pt-BR");
+    const texto = normalizar(card.textContent);
     const correspondeTipo = selecionado === "todos" || texto.includes(selecionado);
     card.style.display = texto.includes(termo) && correspondeTipo ? "" : "none";
   });
@@ -43,7 +47,10 @@ function filtrarEventos() {
 busca?.addEventListener("input", filtrarEventos);
 tipo?.addEventListener("change", filtrarEventos);
 ordem?.addEventListener("change", () => {
- const cards = Array.from(grade.querySelectorAll(".evento-card"));
- if (ordem.value === "desc") cards.reverse();
- cards.forEach(card => grade.appendChild(card));
+  const cards = Array.from(grade.querySelectorAll(".evento-card"));
+  cards.sort((a, b) => {
+    const diff = Number(a.dataset.ordemOriginal) - Number(b.dataset.ordemOriginal);
+    return ordem.value === "desc" ? -diff : diff;
+  });
+  cards.forEach(card => grade.appendChild(card));
 });

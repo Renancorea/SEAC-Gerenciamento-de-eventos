@@ -3,22 +3,25 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SEAC - Criar Evento</title>
+<link rel="icon" type="image/png" href="../../assets/logoSeac.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="topo">
-  <a href="../../organizador/index.html"><img src="../../imagens/SE AC.png" alt="SEAC"></a>
-  <a href="../perfil-org/index.html" class="usuario">☻ <span id="nomeTopo">Organizador</span> ⌄</a>
+  <a class="marca" href="../../inicio/" aria-label="Página inicial"><img src="../../assets/logoSeacTexto.png" alt="SEAC"></a>
+  <a href="../perfil-org/index.html" class="usuario-topo"><span class="rosto">☻</span><span><strong id="nomeTopo">Organizador</strong><small>Organizador</small></span><span class="seta">⌄</span></a>
 </header>
 <section class="hero">
-  <h1>Olá, <span id="primeiroNome">Organizador</span>!</h1>
-  <h2>Organizador</h2>
-  <nav>
-    <a href="../../organizador/index.html">▦ Meus Eventos</a>
-    <a class="ativo" href="index.html">＋ Criar Evento</a>
-    <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
-    <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
-  </nav>
+  <div class="hero-conteudo">
+    <h1>Olá, <span id="primeiroNome">Organizador</span>!</h1>
+    <h2>Organizador</h2>
+    <nav>
+      <a href="../../organizador/index.html">▦ Meus Eventos</a>
+      <a class="ativo" href="index.html">＋ Criar Evento</a>
+      <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
+      <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
+    </nav>
+  </div>
 </section>
 <main class="conteudo">
   <h2>Criar novo evento</h2>
@@ -47,7 +50,12 @@
     <p id="mensagem" role="status"></p>
   </form>
 </main>
-<footer><strong>SEAC</strong><p>Plataforma oficial de eventos científicos e acadêmicos do Instituto Federal Campus Cedro</p></footer>
+<footer class="rodape">
+  <div><div class="logo-rodape"><img src="../../assets/logoSeac.png" alt="SEAC">SEAC</div><p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p></div>
+  <div><h3>NAVEGAÇÃO</h3><a href="../../organizador/index.html">Meus eventos</a><a href="../../inicio/">Página inicial</a><a href="../../login/">Entrar</a></div>
+  <div><h3>DESENVOLVEDORES</h3><span>Renan</span><span>Lucca</span><span>Felipe S</span><span>Felipe M</span><span>Samaya</span></div>
+  <div class="linha"></div>
+</footer>
 <script src="script.js"></script>
 </body>
 </html>

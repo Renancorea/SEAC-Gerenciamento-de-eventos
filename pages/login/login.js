@@ -5,8 +5,30 @@ const labelIdentificacao = document.getElementById("labelIdentificacao");
 const identificacao = document.getElementById("identificacao");
 const senha = document.getElementById("senha");
 const botaoEntrar = document.querySelector(".botao-entrar");
+const toggleSenha = document.getElementById("toggleSenha");
+const linkEsqueci = document.getElementById("linkEsqueci");
 
 let tipoUsuario = "participante";
+
+if (toggleSenha && senha) {
+    const alternarVisibilidade = () => {
+        const oculta = senha.type === "password";
+        senha.type = oculta ? "text" : "password";
+        toggleSenha.setAttribute("aria-pressed", String(oculta));
+    };
+    toggleSenha.addEventListener("click", alternarVisibilidade);
+    toggleSenha.addEventListener("keydown", event => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            alternarVisibilidade();
+        }
+    });
+}
+
+linkEsqueci?.addEventListener("click", event => {
+    event.preventDefault();
+    alert("Para redefinir sua senha, entre em contato com a coordenação do campus.");
+});
 
 function selecionarTipo(tipo) {
     tipoUsuario = tipo;

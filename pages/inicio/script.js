@@ -56,3 +56,30 @@ if (linkEntrar && linkCadastro && sessaoAtual) {
         sessionStorage.removeItem("seacUsuarioLogado");
     }
 }
+
+gradeEventos.querySelectorAll('.evento-card').forEach(card => {
+    const abrirEvento = () => {
+        const id = encodeURIComponent(card.dataset.eventoId || 'evento-seac-01');
+        try {
+            const usuario = JSON.parse(sessionStorage.getItem("seacUsuarioLogado") || "null");
+            if (usuario?.tipo === "organizador") {
+                window.location.href = `../organizador/detalhes.html?id=${id}`;
+                return;
+            }
+            if (usuario?.tipo === "participante") {
+                window.location.href = `../participante/detalhes.html?id=${id}`;
+                return;
+            }
+        } catch {
+            sessionStorage.removeItem("seacUsuarioLogado");
+        }
+        window.location.href = "../login/";
+    };
+    card.addEventListener('click', abrirEvento);
+    card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            abrirEvento();
+        }
+    });
+});

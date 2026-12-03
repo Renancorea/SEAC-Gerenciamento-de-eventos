@@ -585,17 +585,19 @@ function executarSqlEmMemoria(sql, valores = []) {
     return [];
 }
 
-// Inicializa conexão MySQL com mysql2
-let poolOuConexao;
-try {
-    poolOuConexao = mysql.createConnection(configConexao);
-    poolOuConexao.on("error", (err) => {
-        console.warn("[SEAC] Erro assíncrono no MySQL (" + err.message + "). Mantendo modo em memória.");
+// Inicializa conexão MySQL com mysql2 apenas quando DB_HOST estiver configurado
+let poolOuConexao = null;
+if (process.env.DB_HOST) {
+    try {
+        poolOuConexao = mysql.createConnection(configConexao);
+        poolOuConexao.on("error", (err) => {
+            console.warn("[SEAC] Erro assíncrono no MySQL (" + err.message + "). Mantendo modo em memória.");
+            usarBancoEmMemoria = true;
+        });
+    } catch (err) {
+        console.warn("[SEAC] Não foi possível instanciar mysql2, ativando banco em memória:", err.message);
         usarBancoEmMemoria = true;
-    });
-} catch (err) {
-    console.warn("[SEAC] Não foi possível instanciar mysql2, ativando banco em memória:", err.message);
-    usarBancoEmMemoria = true;
+    }
 }
 
 const Conexao = {

@@ -5,13 +5,14 @@
 }
 
 :root {
-    --verde-escuro: #0b3a1d;
-    --verde-header: #061d10;
+    --verde-escuro: #173a24;
+    --verde-header: #0d2916;
     --verde: #78b82a;
-    --verde-claro: #b0ca79;
+    --verde-hover: #68a322;
+    --verde-claro: #b8cf86;
     --fundo: #f3f1e4;
-    --texto: #102d19;
-    --branco: #ffffff;
+    --texto: #173a24;
+    --branco: #fffefa;
 }
 
 html {
@@ -99,13 +100,12 @@ a {
     color: var(--verde);
     text-decoration: none;
     font-weight: 600;
-    color: #7BAE34;
 }
 
 .botao-topo {
     text-decoration: none;
     background: var(--verde);
-    color: #19381F;
+    color: var(--verde-escuro);
     padding: 10px 21px;
     border-radius: 20px;
     font-weight: bold;
@@ -114,7 +114,7 @@ a {
 
 .botao-topo:hover,
 .botao-principal:hover {
-    background: #669f21;
+    background: var(--verde-hover);
 }
 
 /* CONTEÚDO PRINCIPAL */
@@ -168,13 +168,11 @@ main {
 }
 
 .hero h1 {
-    font-family: 'Lilita One', sans-serif;
+    font-family: 'Lilita One', Impact, sans-serif;
     font-size: clamp(70px, 10vw, 120px);
     line-height: .85;
     color: #f8f6e8;
     letter-spacing: 1px;
-    font-family: Gasoek One;
-
 }
 
 .hero h2 {
@@ -201,12 +199,13 @@ main {
 
 .botao-principal {
     background: var(--verde);
-    color: white;
+    color: var(--verde-escuro);
+    font-weight: 600;
 }
 
 .botao-secundario {
-    border: 1px solid #78a936;
-    color: #a4c965;
+    border: 1px solid var(--verde);
+    color: var(--verde-claro);
 }
 
 .botao-secundario:hover {
@@ -278,11 +277,12 @@ main {
 }
 
 .evento-card {
-    background: #fff;
+    background: var(--branco);
     border-radius: 10px;
     overflow: hidden;
     box-shadow: 0 3px 12px rgba(0,0,0,.08);
     min-width: 0;
+    cursor: pointer;
     transition: transform .2s, box-shadow .2s;
 }
 
@@ -293,30 +293,20 @@ main {
 
 .imagem-evento {
     position: relative;
-
     width: 100%;
     height: 200px;
-
     background-size: cover;
     background-position: center;
-
     overflow: hidden;
-
     border-radius: 12px 12px 0 0;
 }
 
-.floresta-1 {
-    background-image: url("../imagens/floresta.png");
+.floresta-1,
+.floresta-2,
+.floresta-3,
+.floresta-4 {
+    background-image: url("../assets/fundoFloresta.png");
 }
-.floresta-2 {
-    background-image: url("../imagens/floresta.png");
-}
-.floresta-3 {
-    background-image: url("../imagens/floresta.png");
-}
-.floresta-4 { 
-    background-image: url("../imagens/floresta.png");
- }
 
 .tipo-evento {
     position: absolute;
@@ -368,21 +358,17 @@ main {
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
 }
 
-.data-evento span {
-    font-size: 10px;
-    font-weight: normal;
-}
-
 .data-evento strong { font-size: 15px; line-height: 15px; }
 .data-evento small { font-size: 11px; }
 
 .conteudo-evento {
-    padding: 22px 14px 14px;
+    padding: 18px 14px 14px;
 }
 
 .conteudo-evento h3 {
     font-family: Georgia, 'Times New Roman', serif;
     font-size: 17px;
+    color: var(--verde-escuro);
 }
 
 .organizador,
@@ -390,6 +376,9 @@ main {
     display: flex;
     align-items: center;
     gap: 5px;
+    font-size: 12px;
+    color: #555;
+    margin-top: 6px;
 }
 
 .local-evento img {

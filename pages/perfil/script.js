@@ -1,11 +1,12 @@
 
 (() => {
+  const base = location.pathname.includes('/perfil/') ? '../../' : '../';
   const textoSessao = sessionStorage.getItem('seacUsuarioLogado');
-  if (!textoSessao) { location.replace('../login/'); return; }
+  if (!textoSessao) { location.replace(`${base}login/`); return; }
   let usuario;
-  try { usuario = JSON.parse(textoSessao); } catch { location.replace('../login/'); return; }
+  try { usuario = JSON.parse(textoSessao); } catch { location.replace(`${base}login/`); return; }
   const tipo = document.body.dataset.tipo;
-  if (usuario.tipo !== tipo) { location.replace(usuario.tipo === 'organizador' ? '../organizador/' : '../participante/'); return; }
+  if (usuario.tipo !== tipo) { location.replace(`${base}${usuario.tipo === 'organizador' ? 'organizador/' : 'participante/'}`); return; }
 
   const $ = id => document.getElementById(id);
   const nome = usuario.nome || 'Usuário SEAC';
@@ -49,7 +50,15 @@
     if (meusEventos.length) meusEventos.forEach(e => {
       const data = e.data || 'Data não informada';
       const card = criarItem(e, `${data} - ${e.tipo || 'Evento'}`);
-      card.tabIndex = 0; card.addEventListener('click', () => location.href = `../participante/detalhes.html?id=${encodeURIComponent(e.id)}`);
+      const abrirDetalhes = () => { location.href = `${base}participante/detalhes.html?id=${encodeURIComponent(e.id)}`; };
+      card.tabIndex = 0;
+      card.addEventListener('click', abrirDetalhes);
+      card.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          abrirDetalhes();
+        }
+      });
       listaEventos.append(card);
     }); else listaEventos.innerHTML = '<p class="vazio">Você ainda não possui inscrições em eventos.</p>';
   } else {
@@ -82,10 +91,10 @@
       : (c.organizadorEmail === email || c.organizador === nome));
   if (certificados.length) certificados.forEach(c => {
     const a = document.createElement('a'); a.className='pill'; a.textContent='Baixar';
-    a.href = c.dataUrl || '#'; a.download = c.nomeArquivo || `certificado-${c.eventoNome || 'seac'}.pdf`;
+    a.href = c.dataUrl || '#'; a.download = c.nomeArquivo || `certificado-${c.eventoNome || 'seac'}.html`;
     const card = criarItem({nome:c.eventoNome || 'Certificado'}, `${c.horas || '—'} horas - ${c.dataEmissao || 'Data de emissão não informada'}`, [a]);
     listaCertificados.append(card);
   }); else listaCertificados.innerHTML = '<p class="vazio">Nenhum certificado disponível no momento.</p>';
 
-  $('sair').addEventListener('click', () => { sessionStorage.removeItem('seacUsuarioLogado'); location.href='../login/'; });
+  $('sair').addEventListener('click', () => { sessionStorage.removeItem('seacUsuarioLogado'); location.href=`${base}login/`; });
 })();

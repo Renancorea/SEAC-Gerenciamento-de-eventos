@@ -13,7 +13,19 @@ if (!eventos.some(e => e.id === idEvento)) { eventos.push({ ...padrao, id: idEve
 let evento = eventos.find(e => e.id === idEvento) || padrao;
 const $ = id => document.getElementById(id);
 function salvarEventos() { localStorage.setItem(chaveEventos, JSON.stringify(eventos)); }
-function renderEvento() { $('nomeEvento').textContent = evento.nome; $('nomeOrganizador').textContent = evento.organizador; $('tipoEvento').textContent = evento.tipo; $('tipoRapido').textContent = evento.tipo; $('dataEvento').textContent = evento.data; $('horarioEvento').textContent = evento.horario; $('localEvento').textContent = evento.local; $('descricaoEvento').textContent = evento.descricao; $('numeroInscritos').textContent = evento.inscritos || 0; $('numeroVagas').textContent = evento.vagas || 100; document.title = `SEAC - ${evento.nome}`; }
+function renderEvento() {
+    $('nomeEvento').textContent = evento.nome;
+    $('nomeOrganizador').textContent = evento.organizador;
+    $('tipoEvento').textContent = evento.tipo;
+    $('tipoRapido').textContent = evento.tipo;
+    $('dataEvento').textContent = evento.data;
+    $('horarioEvento').textContent = evento.horario;
+    $('localEvento').textContent = evento.local;
+    $('descricaoEvento').textContent = evento.descricao;
+    if ($('numeroInscritos')) $('numeroInscritos').textContent = evento.inscritos || 0;
+    if ($('numeroVagas')) $('numeroVagas').textContent = evento.vagas || 100;
+    document.title = `SEAC - ${evento.nome}`;
+}
 renderEvento();
 const usuarioNome = sessao.nome || localStorage.getItem('seacNomeUsuario') || 'Participante';
 const chaveInscricoes = 'seacInscricoes';
@@ -29,16 +41,34 @@ const correspondeUsuario = i =>
      (identidadeAtual.email && String(i.usuarioEmail || '').toLowerCase() === identidadeAtual.email) ||
      (identidadeAtual.identificacao && String(i.usuarioId || '') === identidadeAtual.identificacao));
 const inscrito = () => inscricoes.some(correspondeUsuario);
-if (tipoUsuario === 'organizador') { $('painelInscricao').style.display = 'none'; $('areaEditar').style.display = 'flex'; } else { $('areaEditar').style.display = 'none'; atualizarBotaoInscricao(); }
-function atualizarBotaoInscricao() { const b = $('inscrever'); if (inscrito()) { b.textContent = 'Cancelar inscrição'; b.style.background = '#d9e5ce'; $('estadoInscricao').textContent = 'Você está inscrito neste evento.'; } else { b.textContent = 'Inscrever-se'; b.style.background = ''; $('estadoInscricao').textContent = ''; } }
-$('inscrever').addEventListener('click', () => {
+if (tipoUsuario === 'organizador') {
+    if ($('painelInscricao')) $('painelInscricao').style.display = 'none';
+    if ($('areaEditar')) $('areaEditar').style.display = 'flex';
+} else {
+    if ($('areaEditar')) $('areaEditar').style.display = 'none';
+    atualizarBotaoInscricao();
+}
+function atualizarBotaoInscricao() {
+    const b = $('inscrever');
+    if (!b) return;
+    if (inscrito()) {
+        b.textContent = 'Cancelar inscrição';
+        b.style.background = '#d9e5ce';
+        if ($('estadoInscricao')) $('estadoInscricao').textContent = 'Você está inscrito neste evento.';
+    } else {
+        b.textContent = 'Inscrever-se';
+        b.style.background = '';
+        if ($('estadoInscricao')) $('estadoInscricao').textContent = '';
+    }
+}
+$('inscrever')?.addEventListener('click', () => {
     if (inscrito()) {
         inscricoes = inscricoes.filter(i => !correspondeUsuario(i));
         evento.inscritos = Math.max(0, (evento.inscritos || 0) - 1);
-        $('estadoInscricao').textContent = 'Sua inscrição foi cancelada.';
+        if ($('estadoInscricao')) $('estadoInscricao').textContent = 'Sua inscrição foi cancelada.';
     } else {
         if ((evento.inscritos || 0) >= (evento.vagas || 100)) {
-            $('estadoInscricao').textContent = 'Não há vagas disponíveis.';
+            if ($('estadoInscricao')) $('estadoInscricao').textContent = 'Não há vagas disponíveis.';
             return;
         }
         inscricoes.push({
@@ -51,7 +81,7 @@ $('inscrever').addEventListener('click', () => {
             presente: false
         });
         evento.inscritos = (evento.inscritos || 0) + 1;
-        $('estadoInscricao').textContent = 'Inscrição realizada com sucesso!';
+        if ($('estadoInscricao')) $('estadoInscricao').textContent = 'Inscrição realizada com sucesso!';
     }
     localStorage.setItem(chaveInscricoes, JSON.stringify(inscricoes));
     salvarEventos(); renderEvento(); atualizarBotaoInscricao();
@@ -70,4 +100,4 @@ Data: ${evento.data}
 Horário: ${evento.horario}
 Local: ${evento.local}`; const blob = new Blob([conteudo], { type: 'text/plain;charset=utf-8' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = 'material-' + idEvento + '.txt'; a.click(); URL.revokeObjectURL(url);
 });
-if (tipoUsuario === 'organizador') { $('editarEvento').addEventListener('click', () => { ['Nome', 'Organizador', 'Tipo', 'Data', 'Horario', 'Local', 'Descricao'].forEach((campo) => { const map = { Nome: 'nome', Organizador: 'organizador', Tipo: 'tipo', Data: 'data', Horario: 'horario', Local: 'local', Descricao: 'descricao' }; $('editar' + campo).value = evento[map[campo]] || ''; }); $('modalEdicao').classList.add('aberto'); $('modalEdicao').setAttribute('aria-hidden', 'false'); }); const fechar = () => { $('modalEdicao').classList.remove('aberto'); $('modalEdicao').setAttribute('aria-hidden', 'true'); }; $('fecharModal').addEventListener('click', fechar); $('modalEdicao').addEventListener('click', e => { if (e.target === $('modalEdicao')) fechar(); }); $('formEdicao').addEventListener('submit', e => { e.preventDefault(); evento = { ...evento, nome: $('editarNome').value.trim(), organizador: $('editarOrganizador').value.trim(), tipo: $('editarTipo').value.trim(), data: $('editarData').value.trim(), horario: $('editarHorario').value.trim(), local: $('editarLocal').value.trim(), descricao: $('editarDescricao').value.trim() }; eventos = eventos.map(ev => ev.id === idEvento ? evento : ev); salvarEventos(); renderEvento(); fechar(); alert('Evento atualizado com sucesso!'); }); }
+if (tipoUsuario === 'organizador' && $('editarEvento')) { $('editarEvento').addEventListener('click', () => { ['Nome', 'Organizador', 'Tipo', 'Data', 'Horario', 'Local', 'Descricao'].forEach((campo) => { const map = { Nome: 'nome', Organizador: 'organizador', Tipo: 'tipo', Data: 'data', Horario: 'horario', Local: 'local', Descricao: 'descricao' }; $('editar' + campo).value = evento[map[campo]] || ''; }); $('modalEdicao').classList.add('aberto'); $('modalEdicao').setAttribute('aria-hidden', 'false'); }); const fechar = () => { $('modalEdicao').classList.remove('aberto'); $('modalEdicao').setAttribute('aria-hidden', 'true'); }; $('fecharModal').addEventListener('click', fechar); $('modalEdicao').addEventListener('click', e => { if (e.target === $('modalEdicao')) fechar(); }); $('formEdicao').addEventListener('submit', e => { e.preventDefault(); evento = { ...evento, nome: $('editarNome').value.trim(), organizador: $('editarOrganizador').value.trim(), tipo: $('editarTipo').value.trim(), data: $('editarData').value.trim(), horario: $('editarHorario').value.trim(), local: $('editarLocal').value.trim(), descricao: $('editarDescricao').value.trim() }; eventos = eventos.map(ev => ev.id === idEvento ? evento : ev); salvarEventos(); renderEvento(); fechar(); alert('Evento atualizado com sucesso!'); }); }

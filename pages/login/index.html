@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>SEAC - Login</title>
-    <link rel="icon" type="image/png" href="../imagens/LOGO.png">
+    <link rel="icon" type="image/png" href="../assets/logoSeac.png">
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -13,14 +13,14 @@
 
 
     <header class="cabecalho">
-        <div class="logo-seac">
-            <img src="../imagens/SE AC.png" alt="Logo SEAC">
-        </div>
+        <a href="../inicio/" class="logo-seac" aria-label="Página inicial SEAC">
+            <img src="../assets/logoSeacTexto.png" alt="Logo SEAC">
+        </a>
 
-      <nav class="acoes">
-    <a href="../login/" class="link-entrar">Entrar</a>
-    <a href="../cadastro/" class="botao-topo">Cadastre-se</a>
-</nav>
+        <nav class="acoes">
+            <a href="./" class="link-entrar">Entrar</a>
+            <a href="../cadastro/" class="botao-topo">Cadastre-se</a>
+        </nav>
     </header>
 
   
@@ -110,13 +110,13 @@
                         placeholder="Digite sua senha"
                     >
 
-                    <span>👁</span>
+                    <span id="toggleSenha" role="button" tabindex="0" aria-label="Mostrar ou ocultar senha">👁</span>
 
                 </div>
 
 
             
-                <a href="#" class="esqueci">
+                <a href="#" class="esqueci" id="linkEsqueci">
                     Esqueceu sua senha?
                 </a>
 
@@ -142,16 +142,16 @@
              
                 <div class="login-opcoes">
 
-                    <button type="button" class="opcao-social">
+                    <button type="button" class="opcao-social" aria-label="Entrar com Google">
                         <img
-                            src="../imagens/google.png"
+                            src="../assets/logoGoogle.png"
                             alt="Google"
                         >
                     </button>
 
-                    <button type="button" class="opcao-social">
+                    <button type="button" class="opcao-social" aria-label="Entrar com SUAP">
                         <img
-                            src="../imagens/suap.ifrr.edu.br 1.png"
+                            src="../assets/iconSuapTexto.png"
                             alt="SUAP"
                         >
                     </button>
