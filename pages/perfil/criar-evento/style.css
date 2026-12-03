@@ -14,17 +14,18 @@ a{text-decoration:none;color:inherit}
 .hero:after{width:118px;height:118px;right:2.5%;top:83px}
 .hero-conteudo{position:relative;z-index:1}
 .hero h1{font:900 clamp(40px,5vw,62px) Georgia,serif}.hero h2{font:24px Georgia,serif;color:#b8cf86;margin-top:5px}
-nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}nav a{padding:10px 6px;color:#b8cf86;border-bottom:3px solid transparent;transition:border-color .15s,color .15s}nav a:hover,nav a.ativo{border-color:var(--lima);color:#eff4df}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}nav a{padding:10px 6px;color:#b8cf86;border-bottom:3px solid transparent;transition:border-color .15s,color .15s}nav a:hover,nav a.ativo{border-color:var(--lima);color:#eff4df}nav a[hidden]{display:none}
 .conteudo{max-width:875px;margin:28px auto 72px;padding:0 18px}.conteudo h2{font:bold 26px Georgia,serif;margin-bottom:22px;color:var(--verde)}
 form{background:var(--branco);border-radius:14px;padding:26px;display:grid;gap:10px}
 label{font-size:14px;color:#5c7f3e;margin-top:7px}
-input,textarea{width:100%;padding:12px 15px;border:1px solid #9bad83;border-radius:22px;background:var(--fundo);font:16px Arial,Helvetica,sans-serif;color:#403b35;outline:none}
-textarea{border-radius:15px;resize:vertical}input:focus,textarea:focus{border-color:var(--lima);box-shadow:0 0 0 2px #78b82a25}
+input,select,textarea{width:100%;padding:12px 15px;border:1px solid #9bad83;border-radius:22px;background:var(--fundo);font:16px Arial,Helvetica,sans-serif;color:#403b35;outline:none}
+textarea{border-radius:15px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--lima);box-shadow:0 0 0 2px #78b82a25}
 .duas,.tres{display:grid;gap:20px}.duas{grid-template-columns:1fr 1fr}.tres{grid-template-columns:repeat(3,1fr)}
 .duas>div,.tres>div{display:grid;gap:10px}
 .botoes{display:flex;gap:25px;margin-top:22px}.botoes button{width:50%;padding:13px;border-radius:24px;font-size:16px;font-weight:700;cursor:pointer}
-.cancelar{border:1px solid #d77979;background:transparent;color:#c34e4e}.cancelar:hover{background:#fdf2f2}.criar{border:0;background:var(--lima);color:var(--verde)}.criar:hover{background:#68a322}
+.cancelar{border:1px solid #d77979;background:transparent;color:#c34e4e}.cancelar:hover{background:#fdf2f2}.criar{border:0;background:var(--lima);color:var(--verde)}.criar:hover{background:#68a322}.criar:disabled{opacity:.6;cursor:not-allowed}
 #mensagem{color:#a33;font-size:14px;min-height:18px}
+#mensagem.sucesso{color:#2f6c27;font-weight:600}
 .rodape{background:var(--verde);color:#e5e9dc;padding:38px max(11.7vw,28px) 55px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:35px;position:relative}
 .logo-rodape{display:flex;align-items:center;gap:12px;font-size:29px;font-weight:900}
 .logo-rodape img{width:62px;height:48px;object-fit:contain}

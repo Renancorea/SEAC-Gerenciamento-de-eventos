@@ -1,56 +1,89 @@
-const sessao = sessionStorage.getItem("seacUsuarioLogado");
-if (!sessao) {
+(async function () {
+  const usuario = await SEACApi.validateSession();
+  if (!usuario) {
     window.location.replace("../login/");
-} else {
-    const usuario = JSON.parse(sessao);
-    if (usuario.tipo !== "participante") {
-        window.location.replace(usuario.tipo === "organizador" ? "../organizador/" : "../participante/");
-    } else {
-        document.getElementById("nomeUsuario").textContent = `Olá, ${usuario.nome}`;
-    }
-}
+    return;
+  }
 
-function sairDaConta() {
-    sessionStorage.removeItem("seacUsuarioLogado");
+  if (Number(usuario.tipo) !== 1) {
+    window.location.replace("../organizador/");
+    return;
+  }
+
+  const primeiroNome = String(usuario.nome || "Participante").split(" ")[0];
+  document.getElementById("nomeUsuario").textContent = usuario.nome || "Participante";
+  const subtituloHero = document.querySelector(".hero-texto h1");
+  if (subtituloHero) {
+    subtituloHero.textContent = "SEAC";
+  }
+  const saudacaoTopo = document.querySelector(".perfil-abrir strong");
+  if (saudacaoTopo) saudacaoTopo.textContent = primeiroNome;
+
+  async function sairDaConta() {
+    await SEACApi.logout();
     window.location.href = "../login/";
-}
-document.getElementById("sair").addEventListener("click", sairDaConta);
-document.getElementById("linkSair")?.addEventListener("click", function(event) { event.preventDefault(); sairDaConta(); });
-
-document.querySelectorAll('.evento-card').forEach(card => {
-  const abrir = () => { window.location.href = `detalhes.html?id=${encodeURIComponent(card.dataset.eventoId || 'evento-seac-01')}`; };
-  card.addEventListener('click', abrir);
-  card.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); abrir(); } });
-});
-
-const busca = document.getElementById("campoBusca");
-const tipo = document.getElementById("filtroTipo");
-const ordem = document.getElementById("ordenacao");
-const grade = document.getElementById("gradeEventos");
-const normalizar = texto => String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-Array.from(grade.querySelectorAll(".evento-card")).forEach((card, indice) => {
-  card.dataset.ordemOriginal = String(indice);
-});
-function filtrarEventos() {
-  const termo = normalizar(busca?.value || "");
-  const selecionado = normalizar(tipo?.value || "todos");
-  const cards = Array.from(grade.querySelectorAll(".evento-card"));
-  cards.forEach(card => {
-    const texto = normalizar(card.textContent);
-    const correspondeTipo = selecionado === "todos" || texto.includes(selecionado);
-    card.style.display = texto.includes(termo) && correspondeTipo ? "" : "none";
+  }
+  document.getElementById("sair")?.addEventListener("click", sairDaConta);
+  document.getElementById("linkSair")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    sairDaConta();
   });
-  const visiveis = cards.filter(card => card.style.display !== "none").length;
-  document.getElementById("contadorEventos").textContent = `${visiveis} Eventos encontrados`;
-  document.getElementById("semResultados").style.display = visiveis ? "none" : "block";
-}
-busca?.addEventListener("input", filtrarEventos);
-tipo?.addEventListener("change", filtrarEventos);
-ordem?.addEventListener("change", () => {
-  const cards = Array.from(grade.querySelectorAll(".evento-card"));
-  cards.sort((a, b) => {
-    const diff = Number(a.dataset.ordemOriginal) - Number(b.dataset.ordemOriginal);
-    return ordem.value === "desc" ? -diff : diff;
-  });
-  cards.forEach(card => grade.appendChild(card));
-});
+
+  const busca = document.getElementById("campoBusca");
+  const tipo = document.getElementById("filtroTipo");
+  const ordem = document.getElementById("ordenacao");
+  const grade = document.getElementById("gradeEventos");
+  const contador = document.getElementById("contadorEventos");
+  const semResultados = document.getElementById("semResultados");
+
+  let eventos = [];
+  const normalizar = texto =>
+    String(texto || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+  function renderizarLista() {
+    const termo = normalizar(busca?.value?.trim());
+    const selecionado = normalizar(tipo?.value || "todos");
+
+    const filtrados = eventos.filter(ev => {
+      const correspondeTipo = selecionado === "todos" || normalizar(ev.tipo) === selecionado;
+      const texto = normalizar(`${ev.nome} ${ev.organizadorNome} ${ev.local} ${ev.tipo} ${ev.categoria}`);
+      return (!termo || texto.includes(termo)) && correspondeTipo;
+    });
+
+    filtrados.sort((a, b) => {
+      const da = new Date(a.data).getTime() || 0;
+      const db = new Date(b.data).getTime() || 0;
+      return ordem?.value === "desc" ? db - da : da - db;
+    });
+
+    contador.textContent = `${filtrados.length} ${filtrados.length === 1 ? "Evento encontrado" : "Eventos encontrados"}`;
+    if (filtrados.length === 0) {
+      grade.innerHTML = "";
+      semResultados.style.display = "block";
+      semResultados.textContent = eventos.length === 0
+        ? "Nenhum evento disponível no momento."
+        : "Nenhum evento encontrado.";
+      return;
+    }
+
+    semResultados.style.display = "none";
+    SEACApi.renderizarCardsEventos(grade, filtrados, (ev) => {
+      window.location.href = `detalhes.html?id=${encodeURIComponent(ev.eventoId)}`;
+    });
+  }
+
+  busca?.addEventListener("input", renderizarLista);
+  tipo?.addEventListener("change", renderizarLista);
+  ordem?.addEventListener("change", renderizarLista);
+
+  try {
+    const res = await SEACApi.apiRequest("/eventos", { method: "GET" });
+    eventos = Array.isArray(res.eventos) ? res.eventos : [];
+    renderizarLista();
+  } catch (erro) {
+    grade.innerHTML = "";
+    contador.textContent = "Erro ao carregar eventos";
+    semResultados.style.display = "block";
+    semResultados.textContent = erro.message || "Não foi possível carregar os eventos.";
+  }
+})();

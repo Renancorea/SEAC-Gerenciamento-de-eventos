@@ -49,7 +49,7 @@
             <div class="cabecalho-catalogo">
                 <div>
                     <h2>Catálogo de Eventos</h2>
-                    <p id="contadorEventos">4 Eventos encontrados</p>
+                    <p id="contadorEventos">Carregando eventos...</p>
                 </div>
 
                 <div class="filtros">
@@ -65,76 +65,17 @@
                         <option value="asc">Data mais próxima</option>
                         <option value="desc">Data mais distante</option>
                     </select>
+
+                    <button type="button" id="btnAtualizar" class="botao-atualizar" title="Atualizar listagem">Atualizar</button>
                 </div>
             </div>
 
-            <div class="grade-eventos" id="gradeEventos">
-                <article class="evento-card" data-evento-id="evento-seac-01" data-tipo="cientifico" data-data="2026-09-23" data-busca="nome do evento organizador local cientifico" tabindex="0" role="link" aria-label="Abrir detalhes do evento">
-                    <div class="imagem-evento floresta-1">
-                        <span class="data-evento"><strong>23</strong><small>Set</small></span>
-                        <span class="tipo-evento">Científico</span>
-                    </div>
-                    <div class="conteudo-evento">
-                        <h3>Nome do evento</h3>
-                        <p class="organizador">Nome do organizador</p>
-                        <span class="local-evento">
-                            <img src="../assets/iconLocal.png" alt="Local">
-                            Local
-                        </span>
-                        <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-                    </div>
-                </article>
+            <div class="grade-eventos" id="gradeEventos" aria-live="polite"></div>
 
-                <article class="evento-card" data-evento-id="evento-seac-02" data-tipo="academico" data-data="2026-09-25" data-busca="nome do evento organizador local academico" tabindex="0" role="link" aria-label="Abrir detalhes do evento">
-                    <div class="imagem-evento floresta-2">
-                        <span class="data-evento"><strong>25</strong><small>Set</small></span>
-                        <span class="tipo-evento">Acadêmico</span>
-                    </div>
-                    <div class="conteudo-evento">
-                        <h3>Nome do evento</h3>
-                        <p class="organizador">Nome do organizador</p>
-                        <span class="local-evento">
-                            <img src="../assets/iconLocal.png" alt="Local">
-                            Local
-                        </span>
-                        <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-                    </div>
-                </article>
-
-                <article class="evento-card" data-evento-id="evento-seac-03" data-tipo="cultural" data-data="2026-09-27" data-busca="nome do evento organizador local cultural" tabindex="0" role="link" aria-label="Abrir detalhes do evento">
-                    <div class="imagem-evento floresta-3">
-                        <span class="data-evento"><strong>27</strong><small>Set</small></span>
-                        <span class="tipo-evento">Cultural</span>
-                    </div>
-                    <div class="conteudo-evento">
-                        <h3>Nome do evento</h3>
-                        <p class="organizador">Nome do organizador</p>
-                        <span class="local-evento">
-                            <img src="../assets/iconLocal.png" alt="Local">
-                            Local
-                        </span>
-                        <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-                    </div>
-                </article>
-
-                <article class="evento-card" data-evento-id="evento-seac-04" data-tipo="cientifico" data-data="2026-09-30" data-busca="nome do evento organizador local cientifico" tabindex="0" role="link" aria-label="Abrir detalhes do evento">
-                    <div class="imagem-evento floresta-4">
-                        <span class="data-evento"><strong>30</strong><small>Set</small></span>
-                        <span class="tipo-evento">Científico</span>
-                    </div>
-                    <div class="conteudo-evento">
-                        <h3>Nome do evento</h3>
-                        <p class="organizador">Nome do organizador</p>
-                        <span class="local-evento">
-                            <img src="../assets/iconLocal.png" alt="Local">
-                            Local
-                        </span>
-                        <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-                    </div>
-                </article>
+            <div class="sem-resultados" id="semResultados" aria-live="polite">
+                <p id="mensagemCatalogo">Nenhum evento encontrado.</p>
+                <button type="button" id="btnTentarNovamente" class="botao-tentar" hidden>Tentar novamente</button>
             </div>
-
-            <p class="sem-resultados" id="semResultados">Nenhum evento encontrado.</p>
         </section>
     </main>
 
@@ -165,6 +106,7 @@
         <div class="linha-rodape"></div>
     </footer>
 
+    <script src="../shared/api.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

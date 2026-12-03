@@ -2,14 +2,19 @@
     const tipoPagina = document.body.dataset.tipo || (location.pathname.includes("/organizador/") ? "organizador" : "participante");
     const usuario = await SEACApi.validateSession();
     if (!usuario) {
-        location.replace("/login/");
+        location.replace("../login/");
         return;
     }
 
     const tipoUsuario = Number(usuario.tipo) === 0 ? "organizador" : "participante";
     if (tipoUsuario !== tipoPagina) {
-        location.replace(tipoUsuario === "organizador" ? "/organizador/" : "/participante/");
+        location.replace(tipoUsuario === "organizador" ? "../organizador/" : "../participante/");
         return;
+    }
+
+    const linkPerfilDetalhes = document.getElementById("linkPerfilDetalhes");
+    if (linkPerfilDetalhes && tipoUsuario === "organizador" && usuario.adm) {
+        linkPerfilDetalhes.href = "../perfil/perfil-adm/index.html";
     }
 
     const params = new URLSearchParams(location.search);
@@ -24,6 +29,7 @@
     let eventoAtual = null;
     let acoesEvento = [];
     let statusInscricao = { inscrito: false, presente: false };
+    let confirmarExclusaoPendente = false;
 
     function renderEvento() {
         if (!eventoAtual) return;
@@ -33,17 +39,17 @@
         $("tipoEvento").textContent = tipoTexto;
         $("tipoRapido").textContent = tipoTexto;
         $("dataEvento").textContent = SEACApi.formatDatePtBr(eventoAtual.data);
-        $("horarioEvento").textContent = String(eventoAtual.horario || "").slice(0, 5) || "--:--";
+        $("horarioEvento").textContent = SEACApi.formatTimePtBr(eventoAtual.horario);
         $("localEvento").textContent = eventoAtual.local || "IFCE";
         $("descricaoEvento").textContent = eventoAtual.descricao || "Sem descrição informada.";
-        $("numeroInscritos").textContent = eventoAtual.quantidadeInscritos ?? 0;
-        $("numeroVagas").textContent = eventoAtual.assentos ?? 0;
+        if ($("numeroInscritos")) $("numeroInscritos").textContent = eventoAtual.quantidadeInscritos ?? 0;
+        if ($("numeroVagas")) $("numeroVagas").textContent = eventoAtual.assentos ?? 0;
 
         if ($("cargaHorariaRapida")) {
             $("cargaHorariaRapida").textContent = `${eventoAtual.cargaHoraria || 0}h`;
         }
 
-        if (eventoAtual.imagem) {
+        if (eventoAtual.imagem && /^(\/|https?:\/\/)/i.test(String(eventoAtual.imagem))) {
             const capa = document.querySelector(".capa");
             if (capa) {
                 capa.style.background = `linear-gradient(0deg, rgba(12, 49, 29, .88), rgba(0, 0, 0, .12)), url("${encodeURI(eventoAtual.imagem)}") center 48%/cover no-repeat`;
@@ -64,6 +70,12 @@
                     listaAtividades.appendChild(li);
                 });
             }
+        }
+
+        const podeGerenciar = tipoPagina === "organizador" &&
+            (Boolean(usuario.adm) || Number(eventoAtual.idOrganizador) === Number(usuario.usuarioId));
+        if ($("areaEditar")) {
+            $("areaEditar").style.display = podeGerenciar ? "flex" : "none";
         }
 
         document.title = `SEAC - ${eventoAtual.nome}`;
@@ -109,10 +121,7 @@
 
     await carregarDetalhes();
 
-    if (tipoPagina === "organizador") {
-        if ($("painelInscricao")) $("painelInscricao").style.display = "none";
-        if ($("areaEditar")) $("areaEditar").style.display = "flex";
-    } else {
+    if (tipoPagina === "participante") {
         if ($("areaEditar")) $("areaEditar").style.display = "none";
         try {
             statusInscricao = await SEACApi.apiRequest(`/inscricoes/usuario/${usuario.usuarioId}/evento/${idEvento}`);
@@ -158,7 +167,7 @@
         });
     }
 
-    // Comentários permanecem no navegador (sem endpoint de comentários no backend)
+    // Comentários locais por evento
     const chaveComentarios = `seacComentarios_${idEvento}`;
     const comentariosIniciais = [
         { nome: "Ana Clara Lima Borges", texto: "Excelente organização! Sugiro que na próxima edição haja um espaço dedicado a startups do próprio IFCE apresentarem seus projetos.", data: "20/05/2026" },
@@ -172,6 +181,7 @@
             localStorage.setItem(chaveComentarios, JSON.stringify(lista));
         }
         const container = $("listaComentarios");
+        if (!container) return;
         container.innerHTML = "";
         lista.forEach((c) => {
             const article = document.createElement("article");
@@ -199,14 +209,14 @@
         lista.unshift({ nome: usuario.nome, texto, data: new Date().toLocaleDateString("pt-BR") });
         localStorage.setItem(chaveComentarios, JSON.stringify(lista));
         $("textoComentario").value = "";
-        $("avisoComentario").textContent = "Comentário salvo localmente.";
+        $("avisoComentario").textContent = "Comentário salvo.";
         renderComentarios();
     });
 
     $("baixarMaterial")?.addEventListener("click", (e) => {
         e.preventDefault();
         if (!eventoAtual) return;
-        const conteudo = `${eventoAtual.nome}\n\n${eventoAtual.descricao || ""}\n\nData: ${SEACApi.formatDatePtBr(eventoAtual.data)}\nHorário: ${eventoAtual.horario}\nLocal: ${eventoAtual.local}`;
+        const conteudo = `${eventoAtual.nome}\n\n${eventoAtual.descricao || ""}\n\nData: ${SEACApi.formatDatePtBr(eventoAtual.data)}\nHorário: ${SEACApi.formatTimePtBr(eventoAtual.horario)}\nLocal: ${eventoAtual.local}`;
         const blob = new Blob([conteudo], { type: "text/plain;charset=utf-8" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -216,12 +226,12 @@
         URL.revokeObjectURL(url);
     });
 
-    // Ações exclusivas do organizador (editar, excluir, inscritos e presença)
+    // Ações do organizador (editar, excluir, inscritos, presença e relatório)
     if (tipoPagina === "organizador") {
         const modal = $("modalEdicao");
         const fecharModal = () => {
-            modal.classList.remove("aberto");
-            modal.setAttribute("aria-hidden", "true");
+            modal?.classList.remove("aberto");
+            modal?.setAttribute("aria-hidden", "true");
         };
 
         $("editarEvento")?.addEventListener("click", () => {
@@ -235,8 +245,8 @@
             if ($("editarAssentos")) $("editarAssentos").value = eventoAtual.assentos || 50;
             if ($("editarCargaHoraria")) $("editarCargaHoraria").value = eventoAtual.cargaHoraria || 10;
             if ($("erroEdicao")) $("erroEdicao").textContent = "";
-            modal.classList.add("aberto");
-            modal.setAttribute("aria-hidden", "false");
+            modal?.classList.add("aberto");
+            modal?.setAttribute("aria-hidden", "false");
         });
 
         $("fecharModal")?.addEventListener("click", fecharModal);
@@ -270,10 +280,25 @@
         });
 
         $("excluirEvento")?.addEventListener("click", async () => {
+            const btn = $("excluirEvento");
+            if (!confirmarExclusaoPendente) {
+                confirmarExclusaoPendente = true;
+                btn.textContent = "Confirmar exclusão";
+                if ($("avisoOrganizador")) {
+                    $("avisoOrganizador").textContent = "Clique novamente em 'Confirmar exclusão' para remover este evento.";
+                }
+                setTimeout(() => {
+                    confirmarExclusaoPendente = false;
+                    if (btn) btn.textContent = "Excluir";
+                }, 5000);
+                return;
+            }
             try {
                 await SEACApi.apiRequest(`/eventos/deletar/${idEvento}`, { method: "DELETE" });
                 location.href = "./";
             } catch (erro) {
+                confirmarExclusaoPendente = false;
+                btn.textContent = "Excluir";
                 if ($("avisoOrganizador")) $("avisoOrganizador").textContent = erro.message;
             }
         });
@@ -316,7 +341,7 @@
                         await carregarInscritos();
                     });
                     linha.append(info, btnPres);
-                    listaEl.appendChild(linha);
+                    listaEl.append(linha);
                 });
             } catch (erro) {
                 listaEl.textContent = erro.message;
@@ -337,8 +362,18 @@
         $("gerarRelatorioEvento")?.addEventListener("click", async () => {
             try {
                 const res = await SEACApi.apiRequest(`/relatorios/eventos/${idEvento}/usuarios`);
-                if (res.relatorio?.urlDownload) {
-                    window.open(res.relatorio.urlDownload, "_blank", "noopener");
+                const aviso = $("avisoOrganizador");
+                if (aviso && res.relatorio?.urlDownload) {
+                    aviso.innerHTML = "";
+                    const msg = document.createElement("span");
+                    msg.textContent = "Relatório gerado: ";
+                    const link = document.createElement("a");
+                    link.href = res.relatorio.urlDownload;
+                    link.target = "_blank";
+                    link.rel = "noopener";
+                    link.download = `${res.relatorio.codigo || "relatorio-evento"}.html`;
+                    link.textContent = "Visualizar / Baixar relatório";
+                    aviso.append(msg, link);
                 }
             } catch (erro) {
                 if ($("avisoOrganizador")) $("avisoOrganizador").textContent = erro.message;

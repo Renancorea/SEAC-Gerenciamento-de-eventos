@@ -13,12 +13,12 @@
     <header class="topo"><a href="./" class="marca"><img src="../assets/logoSeacTexto.png" alt="SEAC"></a>
       <a class="perfil-detalhes" href="../perfil/perfil-participante/index.html" aria-label="Abrir meu perfil">☻ <span>Meu perfil</span> ⌄</a></header>
     <section class="capa">
-        <div class="capa-interna"><a class="voltar" href="./">‹ Voltar ao menu</a>
+        <div class="capa-interna"><a class="voltar" href="./">‹ Voltar ao catálogo</a>
             <div class="titulo-capa">
                 <div>
-                    <h1 id="nomeEvento">Nome do Evento</h1>
-                    <p id="nomeOrganizador">Nome do Organizador</p>
-                </div><span class="tipo" id="tipoEvento">Tipo</span>
+                    <h1 id="nomeEvento">Carregando evento...</h1>
+                    <p id="nomeOrganizador">—</p>
+                </div><span class="tipo" id="tipoEvento">Evento</span>
             </div>
         </div>
     </section>
@@ -26,27 +26,22 @@
         <div class="coluna-principal">
             <div class="resumo">
                 <article class="info"><span class="icone">▦</span><strong>DATA</strong>
-                    <p id="dataEvento">10/10/2026</p>
+                    <p id="dataEvento">—</p>
                 </article>
                 <article class="info"><span class="icone">◷</span><strong>HORÁRIO</strong>
-                    <p id="horarioEvento">16:20</p>
+                    <p id="horarioEvento">—</p>
                 </article>
                 <article class="info"><span class="icone">♧</span><strong>LOCAL</strong>
-                    <p id="localEvento">Auditório Principal</p>
+                    <p id="localEvento">—</p>
                 </article>
             </div>
             <section class="secao sobre">
                 <h2>Sobre o Evento</h2>
-                <p id="descricaoEvento">Texto de exemplo: A Semana Acadêmica de Administração é o maior evento do curso,
-                    reunindo palestrantes do mercado corporativo, empreendedores e docentes da área. Programação inclui
-                    talks sobre empreendedorismo, gestão de pessoas, marketing digital, finanças corporativas e
-                    responsabilidade social empresarial. Atividade extracurricular reconhecida pela coordenação do
-                    curso. Certificado de 40 horas para participantes que cumprirem o mínimo de 75% de presença.</p>
+                <p id="descricaoEvento">Carregando informações...</p>
             </section>
             <section class="secao materiais">
                 <h2>Arquivos e Materiais</h2><a class="arquivo" href="#" id="baixarMaterial"><span
-                        class="arquivo-icone">▤</span><span><b>Nome do arquivo - Exemplo: Edital do Evento</b><small>17
-                            MB · Material informativo</small></span><span class="download">⇩</span></a>
+                        class="arquivo-icone">▤</span><span><b>Resumo informativo do evento</b><small>TXT · Baixar programação e dados do evento</small></span><span class="download">⇩</span></a>
             </section>
             <section class="secao comentarios">
                 <h2>Comentários</h2>
@@ -60,9 +55,10 @@
         </div>
         <aside class="lateral">
             <section class="cartao-inscricao" id="painelInscricao">
-                <div class="numeros"><span>Nº Inscritos<strong id="numeroInscritos">24</strong></span><span>Nº
-                        Vagas<strong id="numeroVagas">100</strong></span></div><button class="botao botao-inscrever"
-                    id="inscrever" type="button">Inscrever-se</button>
+                <div class="numeros"><span>Nº Inscritos<strong id="numeroInscritos">0</strong></span><span>Nº
+                        Vagas<strong id="numeroVagas">0</strong></span></div>
+                <button class="botao botao-inscrever" id="inscrever" type="button">Inscrever-se</button>
+                <button class="botao botao-inscrever" id="btnCertificado" type="button" style="display:none; margin-top:10px;">Emitir Certificado</button>
                 <p class="estado-inscricao" id="estadoInscricao" aria-live="polite"></p>
             </section>
             <section class="cartao">
@@ -70,11 +66,11 @@
                 <dl>
                     <div>
                         <dt>Tipo</dt>
-                        <dd id="tipoRapido">Tipo</dd>
+                        <dd id="tipoRapido">—</dd>
                     </div>
                     <div>
                         <dt>Carga Horária</dt>
-                        <dd>10h</dd>
+                        <dd id="cargaHorariaRapida">—</dd>
                     </div>
                     <div>
                         <dt>Certificado</dt>
@@ -88,11 +84,8 @@
             </section>
             <section class="cartao atividades">
                 <h3>Atividades</h3>
-                <ul>
-                    <li>Nome da atividade - 08:00</li>
-                    <li>Nome da atividade - 10:00</li>
-                    <li>Nome da atividade - 13:00</li>
-                    <li>Nome da atividade - 15:00</li>
+                <ul id="listaAtividades">
+                    <li>Carregando atividades...</li>
                 </ul>
             </section>
         </aside>
@@ -103,15 +96,16 @@
             <p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p>
         </div>
         <div class="rodape-coluna">
-            <h3>NAVEGAÇÃO</h3><a href="./">Catálogo de eventos</a><a href="../login/">Entrar</a><a
-                href="../cadastro/">Criar conta</a>
+            <h3>NAVEGAÇÃO</h3><a href="./">Catálogo de eventos</a><a href="../inicio/">Página inicial</a><a
+                href="../perfil/perfil-participante/index.html">Meu perfil</a>
         </div>
         <div class="rodape-coluna">
             <h3>DESENVOLVEDORES</h3><span>Renan</span><span>Lucca</span><span>Felipe</span><span>Samaya</span>
         </div>
         <div class="linha-rodape"></div>
     </footer>
-    <script src="detalhes.js"></script>
+    <script src="../shared/api.js"></script>
+    <script src="../shared/script.js"></script>
 </body>
 
 </html>

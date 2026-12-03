@@ -9,17 +9,19 @@
 <body>
 <header class="topo">
   <a class="marca" href="../../inicio/" aria-label="Página inicial"><img src="../../assets/logoSeacTexto.png" alt="SEAC"></a>
-  <a href="../perfil-org/index.html" class="usuario-topo"><span class="rosto">☻</span><span><strong id="nomeTopo">Organizador</strong><small>Organizador</small></span><span class="seta">⌄</span></a>
+  <a id="linkPerfilTopo" href="../perfil-org/index.html" class="usuario-topo"><span class="rosto">☻</span><span><strong id="nomeTopo">Organizador</strong><small id="tipoTopo">Organizador</small></span><span class="seta">⌄</span></a>
 </header>
 <section class="hero">
   <div class="hero-conteudo">
     <h1>Olá, <span id="primeiroNome">Organizador</span>!</h1>
-    <h2>Organizador</h2>
-    <nav>
+    <h2 id="subtituloHero">Organizador</h2>
+    <nav class="nav-org" aria-label="Navegação do organizador">
       <a href="../../organizador/index.html">▦ Meus Eventos</a>
       <a class="ativo" href="index.html">＋ Criar Evento</a>
       <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
       <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
+      <a href="../perfil-org/index.html">☻ Meu Perfil</a>
+      <a id="linkPainelAdm" href="../perfil-adm/index.html" hidden>⚙ Painel ADM</a>
     </nav>
   </div>
 </section>
@@ -27,10 +29,17 @@
   <h2>Criar novo evento</h2>
   <form id="formEvento">
     <label for="nome">NOME DO EVENTO</label>
-    <input id="nome" required maxlength="120">
+    <input id="nome" required maxlength="120" placeholder="Ex: Semana de Tecnologia do IFCE">
     <div class="duas">
-      <div><label for="tipo">TIPO</label><input id="tipo" required></div>
-      <div><label for="local">LOCAL</label><input id="local" required></div>
+      <div>
+        <label for="tipo">TIPO</label>
+        <select id="tipo" required>
+          <option value="cientifico">Científico</option>
+          <option value="academico">Acadêmico</option>
+          <option value="cultural">Cultural</option>
+        </select>
+      </div>
+      <div><label for="local">LOCAL</label><input id="local" required placeholder="Ex: Auditório Central"></div>
     </div>
     <label for="atividades">ATIVIDADES (SEPARADAS POR VÍRGULA)</label>
     <input id="atividades" placeholder="Palestras, oficinas, minicursos...">
@@ -40,22 +49,23 @@
       <div><label for="termino">TÉRMINO</label><input id="termino" type="time" required></div>
     </div>
     <label for="descricao">DESCRIÇÃO</label>
-    <textarea id="descricao" required rows="4"></textarea>
+    <textarea id="descricao" required rows="4" placeholder="Descreva os objetivos e programação do evento..."></textarea>
     <label for="vagas">NÚMERO DE VAGAS</label>
-    <input id="vagas" type="number" min="1" step="1" required>
+    <input id="vagas" type="number" min="1" step="1" required placeholder="Ex: 80">
     <div class="botoes">
       <button type="button" id="cancelar" class="cancelar">Cancelar</button>
-      <button type="submit" class="criar">Criar Evento</button>
+      <button type="submit" id="btnCriar" class="criar">Criar Evento</button>
     </div>
-    <p id="mensagem" role="status"></p>
+    <p id="mensagem" role="status" aria-live="polite"></p>
   </form>
 </main>
 <footer class="rodape">
   <div><div class="logo-rodape"><img src="../../assets/logoSeac.png" alt="SEAC">SEAC</div><p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p></div>
-  <div><h3>NAVEGAÇÃO</h3><a href="../../organizador/index.html">Meus eventos</a><a href="../../inicio/">Página inicial</a><a href="../../login/">Entrar</a></div>
+  <div><h3>NAVEGAÇÃO</h3><a href="../../organizador/index.html">Meus eventos</a><a href="../../inicio/">Página inicial</a><a href="../perfil-org/index.html">Meu perfil</a></div>
   <div><h3>DESENVOLVEDORES</h3><span>Renan</span><span>Lucca</span><span>Felipe S</span><span>Felipe M</span><span>Samaya</span></div>
   <div class="linha"></div>
 </footer>
+<script src="../../shared/api.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

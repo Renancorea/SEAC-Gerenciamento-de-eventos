@@ -1,80 +1,118 @@
-(() => {
-  const redirecionarLogin = () => location.replace("../../login/");
-  let usuario;
-  try {
-    const sessao = sessionStorage.getItem("seacUsuarioLogado");
-    if (!sessao) return redirecionarLogin();
-    usuario = JSON.parse(sessao);
-  } catch { return redirecionarLogin(); }
+(async () => {
+  const usuario = await SEACApi.validateSession();
+  if (!usuario) {
+    location.replace("../../login/");
+    return;
+  }
 
-  if (!usuario || usuario.tipo !== "organizador") {
+  if (Number(usuario.tipo) !== 0) {
     location.replace("../../participante/");
     return;
   }
 
+  const ehAdmin = Boolean(usuario.adm);
   const nome = usuario.nome || "Organizador";
-  const email = usuario.email || "";
-  const identificacao = usuario.identificacao || usuario.siape || "";
   document.getElementById("nomeTopo").textContent = nome;
   document.getElementById("primeiroNome").textContent = nome.split(" ")[0];
+  if (ehAdmin) {
+    document.getElementById("tipoTopo").textContent = "Administrador";
+    document.getElementById("subtituloHero").textContent = "Organizador · Administrador";
+    document.getElementById("linkPerfilTopo").href = "../perfil-adm/index.html";
+    document.getElementById("linkPainelAdm").hidden = false;
+  }
 
   const form = document.getElementById("formEvento");
   const mensagem = document.getElementById("mensagem");
-  const lerEventos = () => {
-    try {
-      const dados = JSON.parse(localStorage.getItem("seacEventosDetalhes") || "[]");
-      return Array.isArray(dados) ? dados : [];
-    } catch { return []; }
-  };
+  const btnCriar = document.getElementById("btnCriar");
 
-  form.addEventListener("submit", event => {
+  function calcularCargaHoraria(inicio, termino) {
+    const [hi, mi] = String(inicio || "").split(":").map(Number);
+    const [ht, mt] = String(termino || "").split(":").map(Number);
+    if ([hi, mi, ht, mt].some(Number.isNaN)) return 2;
+    const diffMin = (ht * 60 + mt) - (hi * 60 + mi);
+    return Math.max(1, Math.ceil(diffMin / 60));
+  }
+
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
+    mensagem.classList.remove("sucesso");
+    mensagem.textContent = "";
+
+    const nomeEvento = document.getElementById("nome").value.trim();
+    const tipo = document.getElementById("tipo").value;
+    const local = document.getElementById("local").value.trim();
+    const atividadesTexto = document.getElementById("atividades").value.trim();
+    const data = document.getElementById("data").value;
     const inicio = document.getElementById("inicio").value;
     const termino = document.getElementById("termino").value;
+    const descricao = document.getElementById("descricao").value.trim();
     const vagas = Number(document.getElementById("vagas").value);
+
+    if (!nomeEvento || !tipo || !local || !data || !inicio || !termino || !descricao) {
+      mensagem.textContent = "Preencha todos os campos obrigatórios.";
+      return;
+    }
+
     if (termino <= inicio) {
       mensagem.textContent = "O horário de término deve ser posterior ao início.";
       return;
     }
+
     if (!Number.isInteger(vagas) || vagas < 1) {
       mensagem.textContent = "Informe uma quantidade válida de vagas.";
       return;
     }
 
-    const evento = {
-      id: "seac-" + Date.now() + "-" + Math.random().toString(36).slice(2,8),
-      nome: document.getElementById("nome").value.trim(),
-      tipo: document.getElementById("tipo").value.trim(),
-      local: document.getElementById("local").value.trim(),
-      atividades: document.getElementById("atividades").value.split(",").map(x => x.trim()).filter(Boolean),
-      data: document.getElementById("data").value,
-      horario: inicio,
-      inicio,
-      termino,
-      descricao: document.getElementById("descricao").value.trim(),
-      vagas,
-      inscritos: 0,
-      organizador: nome,
-      organizadorEmail: email,
-      criadoPor: identificacao,
-      criadoEm: new Date().toISOString()
-    };
+    const cargaHoraria = calcularCargaHoraria(inicio, termino);
 
-    if (!evento.nome || !evento.tipo || !evento.local || !evento.descricao) {
-      mensagem.textContent = "Preencha todos os campos obrigatórios.";
-      return;
+    btnCriar.disabled = true;
+    btnCriar.textContent = "Salvando...";
+
+    try {
+      const res = await SEACApi.apiRequest("/eventos/cadastrar", {
+        method: "POST",
+        body: JSON.stringify({
+          nome: nomeEvento,
+          tipo,
+          local,
+          data,
+          horario: inicio,
+          descricao,
+          assentos: vagas,
+          cargaHoraria
+        })
+      });
+
+      const eventoId = res.evento?.eventoId;
+      const listaAtividades = atividadesTexto
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+
+      if (eventoId && listaAtividades.length > 0) {
+        await Promise.all(
+          listaAtividades.map((nomeAcao) =>
+            SEACApi.apiRequest("/acoes", {
+              method: "POST",
+              body: JSON.stringify({ nome: nomeAcao, eventoId })
+            })
+          )
+        );
+      }
+
+      mensagem.classList.add("sucesso");
+      mensagem.textContent = "Evento cadastrado com sucesso! Redirecionando para Meus Eventos...";
+      setTimeout(() => {
+        location.href = "../../organizador/index.html";
+      }, 650);
+    } catch (erro) {
+      mensagem.textContent = erro.message || "Não foi possível cadastrar o evento.";
+      btnCriar.disabled = false;
+      btnCriar.textContent = "Criar Evento";
     }
-
-    const eventos = lerEventos();
-    eventos.push(evento);
-    localStorage.setItem("seacEventosDetalhes", JSON.stringify(eventos));
-    alert("Evento criado com sucesso!");
-    location.href = "../perfil-org/index.html";
   });
 
   document.getElementById("cancelar").addEventListener("click", () => {
-    if (confirm("Deseja cancelar a criação do evento?")) {
-      location.href = "../perfil-org/index.html";
-    }
+    location.href = "../../organizador/index.html";
   });
 })();

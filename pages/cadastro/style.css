@@ -23,8 +23,8 @@ body {
 }
 
 .cabecalho {
-    height: 86px;
-    padding: 0 4.9%;
+    height: 64px;
+    padding: 0 6%;
     background: var(--verde-header);
     display: flex;
     align-items: center;
@@ -32,84 +32,87 @@ body {
 }
 
 .marca { display: inline-flex; align-items: center; text-decoration: none; }
-.marca img { width: 62px; height: 64px; object-fit: contain; }
-.navegacao { display: flex; align-items: center; gap: 52px; }
-.navegacao a { color: #f7f5e9; text-decoration: none; font-size: 23px; font-weight: 400; }
+.marca img { width: 46px; height: 46px; object-fit: contain; }
+.navegacao { display: flex; align-items: center; gap: 28px; }
+.navegacao a { color: #f7f5e9; text-decoration: none; font-size: 15px; font-weight: 500; }
 .navegacao .link-cadastro {
-    min-width: 189px;
-    padding: 10px 25px;
-    border-radius: 40px;
+    min-width: 128px;
+    padding: 9px 22px;
+    border-radius: 30px;
     background: var(--verde);
     color: #173a24;
+    font-weight: 600;
     text-align: center;
 }
-.navegacao a:hover { opacity: .85; }
+.navegacao a:hover { opacity: .88; }
 
-.principal { width: 100%; padding: 22px 24px 32px; }
-.conteudo-cadastro { width: min(887px, 100%); margin: 0 auto; }
+.principal { width: 100%; padding: 28px 24px 40px; }
+.conteudo-cadastro { width: min(720px, 100%); margin: 0 auto; }
 .topo-formulario {
-    min-height: 104px;
     display: flex;
-    align-items: flex-start;
-    gap: 42px;
-    padding: 0 0 24px;
+    align-items: center;
+    gap: 24px;
+    padding: 0 0 20px;
 }
 .texto-titulo h1 {
     color: var(--verde-escuro);
     font-family: 'Fraunces', Georgia, serif;
-    font-size: 43px;
-    line-height: 1.16;
+    font-size: 36px;
+    line-height: 1.15;
     font-weight: 800;
-    letter-spacing: -1.5px;
+    letter-spacing: -1px;
 }
-.texto-titulo p { color: var(--texto-suave); font-size: 19px; line-height: 1.35; }
-.acessos-sociais { display: flex; align-items: center; gap: 17px; padding-top: 15px; }
+.texto-titulo p { color: var(--texto-suave); font-size: 16px; line-height: 1.35; }
+.acessos-sociais { display: flex; align-items: center; gap: 12px; }
 .icone-social {
-    width: 53px;
-    height: 53px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     background: #fffdfb;
+    border: 1px solid #e1e6d4;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
 }
-.icone-social.google img { width: 42px; height: 27px; object-fit: contain; }
-.icone-social.suap img { width: 43px; height: 43px; object-fit: contain; }
+.icone-social.google img { width: 26px; height: 26px; object-fit: contain; }
+.icone-social.suap img { width: 32px; height: 32px; object-fit: contain; }
 
 .card {
     width: 100%;
-    padding: 23px 36px 16px;
+    padding: 24px 30px 24px;
     border: 0;
     border-radius: 18px;
     background: var(--branco);
+    box-shadow: 0 4px 16px rgba(23, 58, 36, 0.06);
 }
-.grupo-tipo { border: 0; min-width: 0; margin-bottom: 17px; }
+.grupo-tipo { border: 0; min-width: 0; margin-bottom: 16px; }
 .grupo-tipo legend, .campo label {
     display: block;
     color: #527c35;
-    font-size: 16px;
-    font-weight: 400;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
 }
-.grupo-tipo legend { margin-bottom: 16px; }
-.opcoes-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+.grupo-tipo legend { margin-bottom: 12px; }
+.opcoes-tipo { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .opcao-tipo {
-    min-height: 160px;
+    min-height: 118px;
     border: 1.5px solid var(--verde-borda);
-    border-radius: 25px;
+    border-radius: 18px;
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 27px 42px;
+    gap: 12px;
+    padding: 20px 22px;
     cursor: pointer;
     transition: background .15s, box-shadow .15s;
 }
 .opcao-tipo:hover { background: #fbfcf6; }
 .opcao-tipo input { position: absolute; opacity: 0; pointer-events: none; }
 .radio-visual {
-    width: 22px;
-    height: 22px;
-    flex: 0 0 22px;
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
     margin-top: 2px;
     border: 2px solid var(--verde-borda);
     border-radius: 50%;
@@ -119,44 +122,51 @@ body {
 }
 .opcao-tipo input:checked + .radio-visual::after {
     content: '';
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
     background: var(--verde);
 }
 .opcao-tipo:has(input:focus-visible) { outline: 3px solid #b5d58a; outline-offset: 3px; }
-.texto-opcao { display: flex; flex-direction: column; gap: 2px; color: var(--texto-suave); font-size: 19px; line-height: 1.45; }
-.texto-opcao strong { color: var(--texto); font-size: 20px; font-weight: 400; }
+.texto-opcao { display: flex; flex-direction: column; gap: 3px; color: var(--texto-suave); font-size: 14px; line-height: 1.4; }
+.texto-opcao strong { color: var(--texto); font-size: 16px; font-weight: 600; }
 
 .campo { min-width: 0; }
-.campo label { margin: 0 0 15px 2px; }
+.campo label { margin: 0 0 8px 2px; }
 .campo input {
     display: block;
     width: 100%;
-    height: 64px;
+    height: 48px;
     padding: 0 18px;
     border: 1px solid #77964f;
-    border-radius: 25px;
+    border-radius: 24px;
     outline: none;
     background: var(--fundo);
     color: var(--texto);
-    font: 400 17px 'DM Sans', Arial, sans-serif;
+    font: 400 15px 'DM Sans', Arial, sans-serif;
 }
 .campo input:focus { border: 2px solid var(--verde); box-shadow: 0 0 0 3px rgba(120,184,42,.12); }
-.campo-nome { margin-bottom: 17px; padding: 0 0; }
-.campo-nome input { margin: 0 -2px; width: calc(100% + 4px); }
-.grade-campos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 25px; row-gap: 17px; padding: 0 0 23px; }
+.campo-nome { margin-bottom: 14px; padding: 0; }
+.campo-nome input { margin: 0; width: 100%; }
+.grade-campos { display: grid; grid-template-columns: 1fr 1fr; column-gap: 18px; row-gap: 14px; padding: 0 0 16px; }
+.mensagem-erro {
+    min-height: 18px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #b42318;
+    text-align: center;
+}
 .botao-cadastrar {
     display: block;
-    min-width: 202px;
-    height: 64px;
+    min-width: 170px;
+    height: 48px;
     margin: 0 auto;
-    padding: 0 32px;
+    padding: 0 28px;
     border: 0;
-    border-radius: 26px;
+    border-radius: 24px;
     background: var(--verde);
     color: #173a24;
-    font: 400 22px 'DM Sans', Arial, sans-serif;
+    font: 600 16px 'DM Sans', Arial, sans-serif;
     cursor: pointer;
     transition: background .15s, transform .15s;
 }

@@ -259,15 +259,26 @@ main {
     gap: 12px;
 }
 
-.filtros select {
+.filtros select,
+.botao-atualizar {
     appearance: none;
     border: 1px solid #8b9a8b;
     background: #f3f1e4;
     border-radius: 18px;
-    padding: 10px 32px 10px 15px;
+    padding: 10px 16px;
     font-size: 13px;
     color: #34543b;
     cursor: pointer;
+    transition: background .15s, border-color .15s;
+}
+
+.filtros select {
+    padding-right: 32px;
+}
+
+.botao-atualizar:hover {
+    background: #e7ebd9;
+    border-color: var(--verde);
 }
 
 .grade-eventos {
@@ -308,24 +319,17 @@ main {
     background-image: url("../assets/fundoFloresta.png");
 }
 
-.tipo-evento {
+.tipo-evento,
+.etiqueta-tipo {
     position: absolute;
-
     top: 12px;
     right: 12px;
-
     padding: 3px 9px;
-
     border: 1px solid white;
-
     border-radius: 12px;
-
     background: rgba(0, 0, 0, 0.35);
-
     color: white;
-
     font-size: 10px;
-
     z-index: 5;
 }
 
@@ -398,9 +402,34 @@ main {
 .sem-resultados {
     display: none;
     text-align: center;
-    padding: 40px 0;
-    color: #69736b;
-    font-size: 14px;
+    padding: 40px 16px;
+    color: #5b665d;
+    font-size: 15px;
+    background: var(--branco);
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,.05);
+}
+
+.sem-resultados.erro {
+    color: #9e2a2b;
+    border: 1px solid #e6b8b8;
+}
+
+.botao-tentar {
+    margin-top: 14px;
+    border: 0;
+    background: var(--verde);
+    color: var(--verde-escuro);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 9px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+.botao-tentar:hover {
+    background: var(--verde-hover);
+    color: #fff;
 }
 
 /* RODAPÉ */

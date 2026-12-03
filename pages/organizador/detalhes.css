@@ -383,12 +383,56 @@ body {
 .editar-area {
     grid-column: 1 / -1;
     display: flex;
-    justify-content: flex-end;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
     margin-top: -8px;
+}
+
+.botoes-org {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: flex-end;
 }
 
 .editar-area .botao {
     min-width: 80px;
+}
+
+.botao-sec {
+    background: transparent;
+    border: 1px solid #78945d;
+    color: var(--escuro);
+}
+
+.botao-sec:hover {
+    background: #eaf1de;
+    color: var(--escuro);
+}
+
+.botao-perigo {
+    background: transparent;
+    border: 1px solid #d77979;
+    color: #c34e4e;
+}
+
+.botao-perigo:hover {
+    background: #c34e4e;
+    color: #fff;
+}
+
+.aviso-organizador {
+    margin: 0;
+    font-size: 13px;
+    color: #55753b;
+    min-height: 18px;
+}
+
+.aviso-organizador a {
+    color: var(--escuro);
+    font-weight: 700;
+    text-decoration: underline;
 }
 
 .rodape {
@@ -498,6 +542,7 @@ body {
 }
 
 .modal-conteudo input,
+.modal-conteudo select,
 .modal-conteudo textarea {
     width: 100%;
     padding: 9px;
@@ -511,6 +556,34 @@ body {
 .modal-conteudo textarea {
     min-height: 90px;
     resize: vertical;
+}
+
+.erro-edicao {
+    margin: 0;
+    font-size: 13px;
+    color: #b43232;
+    min-height: 18px;
+}
+
+.lista-inscritos-modal {
+    display: grid;
+    gap: 10px;
+}
+
+.linha-inscrito {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--fundo);
+    font-size: 14px;
+}
+
+.linha-inscrito .botao {
+    padding: 7px 14px;
+    font-size: 13px;
 }
 
 .fechar {

@@ -6,6 +6,7 @@ import {
     editarEvento,
     listarDetalhesEvento,
     listarEventos,
+    listarEventosPorOrganizador,
     salvarImagemEvento,
     listarImagensEvento
 } from "../services/servicoEvento.js";
@@ -52,6 +53,22 @@ export async function ListarEventos(requisicao, resposta) {
 
     } catch (erro) {
         return resposta.status(400).json({
+            mensagem: erro.message
+        });
+    }
+}
+
+export async function ListarMeusEventos(requisicao, resposta) {
+    try {
+        const usuario = await exigirAutenticacao(requisicao, { organizador: true });
+        const eventos = await listarEventosPorOrganizador(usuario.usuarioId);
+
+        return resposta.status(200).json({
+            mensagem: "Eventos do organizador listados com sucesso",
+            eventos
+        });
+    } catch (erro) {
+        return resposta.status(erro.status || 400).json({
             mensagem: erro.message
         });
     }

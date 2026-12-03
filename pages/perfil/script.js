@@ -1,100 +1,265 @@
-
-(() => {
-  const base = location.pathname.includes('/perfil/') ? '../../' : '../';
-  const textoSessao = sessionStorage.getItem('seacUsuarioLogado');
-  if (!textoSessao) { location.replace(`${base}login/`); return; }
-  let usuario;
-  try { usuario = JSON.parse(textoSessao); } catch { location.replace(`${base}login/`); return; }
-  const tipo = document.body.dataset.tipo;
-  if (usuario.tipo !== tipo) { location.replace(`${base}${usuario.tipo === 'organizador' ? 'organizador/' : 'participante/'}`); return; }
-
-  const $ = id => document.getElementById(id);
-  const nome = usuario.nome || 'Usuário SEAC';
-  const email = usuario.email || 'Não informado';
-  const identificacao = usuario.identificacao || 'Não informado';
-  const nomeTopo = $('nomeTopo');
-  if (nomeTopo) nomeTopo.textContent = nome;
-  $('tipoTopo').textContent = tipo === 'organizador' ? 'Organizador' : 'Participante';
-  $('saudacao').textContent = `Olá, ${nome.split(' ')[0]}!`;
-  $('subtitulo').textContent = tipo === 'organizador' ? 'Organizador' : 'Participante';
-  $('nomeCompleto').textContent = nome;
-  $('email').textContent = email;
-  $('identificacaoLabel').textContent = tipo === 'organizador' ? 'SIAPE' : 'MATRÍCULA';
-  $('identificacao').textContent = identificacao;
-  $('perfilTipo').textContent = tipo === 'organizador' ? 'Organizador' : 'Participante';
-
-  const eventos = JSON.parse(localStorage.getItem('seacEventosDetalhes') || '[]');
-  const inscricoes = JSON.parse(localStorage.getItem('seacInscricoes') || '[]');
-  const listaEventos = $('listaEventos');
-  const listaCertificados = $('listaCertificados');
-  const chaveUsuario = [nome, email, identificacao].filter(Boolean).map(v => v.toLowerCase());
-
-  const criarItem = (evento, subtitulo, acoes = []) => {
-    const item = document.createElement('article'); item.className = 'item';
-    const icone = document.createElement('div'); icone.className = 'icone-item'; icone.textContent = '♧';
-    const info = document.createElement('div'); info.className = 'item-info';
-    const titulo = document.createElement('strong'); titulo.textContent = evento.nome || 'Evento';
-    const detalhe = document.createElement('span'); detalhe.textContent = subtitulo;
-    info.append(titulo, detalhe); item.append(icone, info);
-    if (acoes.length) { const area = document.createElement('div'); area.className = 'acoes'; acoes.forEach(a => area.append(a)); item.append(area); }
-    return item;
-  };
-  const botao = (texto, classe, acao) => { const b = document.createElement('button'); b.className = `pill ${classe||''}`; b.type='button'; b.textContent=texto; b.addEventListener('click', acao); return b; };
-
-  let meusEventos = [];
-  if (tipo === 'participante') {
-    const ids = new Set(inscricoes.filter(i => chaveUsuario.includes(String(i.usuario || '').toLowerCase()) || i.usuarioId === identificacao || i.usuarioEmail === email).map(i => i.eventoId));
-    meusEventos = eventos.filter(e => ids.has(e.id));
-    $('tituloEventos').textContent = 'Meus Eventos';
-    $('tituloCertificados').textContent = 'Meus Certificados';
-    if (meusEventos.length) meusEventos.forEach(e => {
-      const data = e.data || 'Data não informada';
-      const card = criarItem(e, `${data} - ${e.tipo || 'Evento'}`);
-      const abrirDetalhes = () => { location.href = `${base}participante/detalhes.html?id=${encodeURIComponent(e.id)}`; };
-      card.tabIndex = 0;
-      card.addEventListener('click', abrirDetalhes);
-      card.addEventListener('keydown', event => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          abrirDetalhes();
-        }
-      });
-      listaEventos.append(card);
-    }); else listaEventos.innerHTML = '<p class="vazio">Você ainda não possui inscrições em eventos.</p>';
-  } else {
-    meusEventos = eventos.filter(e => {
-      const dono = [e.organizador, e.organizadorEmail, e.criadoPor, e.emailOrganizador].filter(Boolean).map(v => String(v).toLowerCase());
-      return dono.includes(nome.toLowerCase()) || dono.includes(email.toLowerCase()) || dono.includes(identificacao.toLowerCase());
-    });
-    $('tituloEventos').textContent = 'Eventos Criados';
-    $('tituloCertificados').textContent = 'Certificados Criados';
-    if (meusEventos.length) meusEventos.forEach(e => {
-      const listaInscritos = inscricoes.filter(i => i.eventoId === e.id);
-      const inscritosBtn = botao('Inscritos', '', () => {
-        const nomes = listaInscritos.map(i => i.usuario || i.usuarioEmail || i.usuarioId).filter(Boolean);
-        alert(nomes.length ? `Inscritos em ${e.nome}:\n\n${nomes.join('\n')}` : 'Ainda não há participantes inscritos neste evento.');
-      });
-      const removerBtn = botao('Remover', 'perigo', () => {
-        if (!confirm(`Deseja remover o evento "${e.nome}"?`)) return;
-        const atualizados = JSON.parse(localStorage.getItem('seacEventosDetalhes') || '[]').filter(x => x.id !== e.id);
-        localStorage.setItem('seacEventosDetalhes', JSON.stringify(atualizados));
-        location.reload();
-      });
-      const card = criarItem(e, `${e.data || 'Data não informada'} - ${e.tipo || 'Evento'}`, [inscritosBtn, removerBtn]);
-      listaEventos.append(card);
-    }); else listaEventos.innerHTML = '<p class="vazio">Você ainda não criou eventos.</p>';
+(async () => {
+  const base = location.pathname.includes("/perfil/") ? "../../" : "../";
+  const usuario = await SEACApi.validateSession();
+  if (!usuario) {
+    location.replace(`${base}login/`);
+    return;
   }
 
-  const certificados = JSON.parse(localStorage.getItem('seacCertificados') || '[]')
-    .filter(c => tipo === 'participante'
-      ? (c.usuarioEmail === email || c.usuario === nome || c.identificacao === identificacao)
-      : (c.organizadorEmail === email || c.organizador === nome));
-  if (certificados.length) certificados.forEach(c => {
-    const a = document.createElement('a'); a.className='pill'; a.textContent='Baixar';
-    a.href = c.dataUrl || '#'; a.download = c.nomeArquivo || `certificado-${c.eventoNome || 'seac'}.html`;
-    const card = criarItem({nome:c.eventoNome || 'Certificado'}, `${c.horas || '—'} horas - ${c.dataEmissao || 'Data de emissão não informada'}`, [a]);
-    listaCertificados.append(card);
-  }); else listaCertificados.innerHTML = '<p class="vazio">Nenhum certificado disponível no momento.</p>';
+  const tipoPagina = document.body.dataset.tipo;
+  const tipoUsuario = Number(usuario.tipo) === 0 ? "organizador" : "participante";
+  if (tipoUsuario !== tipoPagina) {
+    location.replace(`${base}${tipoUsuario === "organizador" ? "organizador/" : "participante/"}`);
+    return;
+  }
 
-  $('sair').addEventListener('click', () => { sessionStorage.removeItem('seacUsuarioLogado'); location.href=`${base}login/`; });
+  const $ = (id) => document.getElementById(id);
+  const ehAdmin = tipoUsuario === "organizador" && Boolean(usuario.adm);
+  const nome = usuario.nome || "Usuário SEAC";
+  const email = usuario.email || "Não informado";
+  const identificacao = tipoUsuario === "organizador"
+    ? (usuario.siape || "Não informado")
+    : (usuario.matricula || "Não informado");
+  const textoPerfil = tipoUsuario === "organizador"
+    ? (ehAdmin ? "Organizador · Administrador" : "Organizador")
+    : "Participante";
+
+  if ($("nomeTopo")) $("nomeTopo").textContent = nome;
+  if ($("tipoTopo")) $("tipoTopo").textContent = ehAdmin ? "Administrador" : (tipoUsuario === "organizador" ? "Organizador" : "Participante");
+  if ($("saudacao")) $("saudacao").textContent = `Olá, ${nome.split(" ")[0]}!`;
+  if ($("subtitulo")) $("subtitulo").textContent = textoPerfil;
+  if ($("nomeCompleto")) $("nomeCompleto").textContent = nome;
+  if ($("email")) $("email").textContent = email;
+  if ($("identificacaoLabel")) $("identificacaoLabel").textContent = tipoUsuario === "organizador" ? "SIAPE" : "MATRÍCULA";
+  if ($("identificacao")) $("identificacao").textContent = identificacao;
+  if ($("perfilTipo")) $("perfilTipo").textContent = textoPerfil;
+
+  const linkPainelAdm = $("linkPainelAdm");
+  if (linkPainelAdm && ehAdmin) {
+    linkPainelAdm.hidden = false;
+  }
+  const btnPainelAdmCard = $("btnPainelAdmCard");
+  if (btnPainelAdmCard && ehAdmin) {
+    btnPainelAdmCard.hidden = false;
+  }
+
+  const listaEventos = $("listaEventos");
+  const listaCertificados = $("listaCertificados");
+
+  function criarItem(tituloTexto, subtituloTexto, acoes = [], aoAbrir = null) {
+    const item = document.createElement("article");
+    item.className = aoAbrir ? "item clicavel" : "item";
+
+    const icone = document.createElement("div");
+    icone.className = "icone-item";
+    icone.textContent = "♧";
+
+    const info = document.createElement("div");
+    info.className = "item-info";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = tituloTexto || "Evento";
+
+    const detalhe = document.createElement("span");
+    detalhe.textContent = subtituloTexto;
+
+    info.append(titulo, detalhe);
+    item.append(icone, info);
+
+    if (acoes.length) {
+      const area = document.createElement("div");
+      area.className = "acoes";
+      acoes.forEach((a) => area.append(a));
+      item.append(area);
+    }
+
+    if (typeof aoAbrir === "function") {
+      item.tabIndex = 0;
+      item.addEventListener("click", (e) => {
+        if (e.target.closest(".acoes")) return;
+        aoAbrir();
+      });
+      item.addEventListener("keydown", (e) => {
+        if (e.target.closest(".acoes")) return;
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          aoAbrir();
+        }
+      });
+    }
+
+    return item;
+  }
+
+  function limparListaMantendoTitulo(secaoEl, idTitulo) {
+    const titulo = $(idTitulo);
+    secaoEl.innerHTML = "";
+    if (titulo) secaoEl.append(titulo);
+  }
+
+  async function carregarEventosOrganizador() {
+    limparListaMantendoTitulo(listaEventos, "tituloEventos");
+    if ($("tituloEventos")) $("tituloEventos").textContent = "Eventos Criados";
+
+    const aviso = document.createElement("p");
+    aviso.className = "aviso-secao";
+    aviso.setAttribute("role", "status");
+
+    try {
+      const res = await SEACApi.apiRequest("/eventos/meus");
+      const meusEventos = Array.isArray(res.eventos) ? res.eventos : [];
+
+      if (meusEventos.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "vazio";
+        vazio.textContent = "Você ainda não cadastrou nenhum evento.";
+        listaEventos.append(vazio);
+        return;
+      }
+
+      meusEventos.forEach((ev) => {
+        const linkDetalhes = document.createElement("a");
+        linkDetalhes.className = "pill";
+        linkDetalhes.href = `${base}organizador/detalhes.html?id=${encodeURIComponent(ev.eventoId)}`;
+        linkDetalhes.textContent = "Detalhes";
+
+        const linkInscritos = document.createElement("a");
+        linkInscritos.className = "pill";
+        linkInscritos.href = `${base}perfil/perfil-org/gerenciar-inscritos/index.html?eventoId=${encodeURIComponent(ev.eventoId)}`;
+        linkInscritos.textContent = `Inscritos (${ev.quantidadeInscritos ?? 0}/${ev.assentos ?? 0})`;
+
+        let confirmando = false;
+        const btnRemover = document.createElement("button");
+        btnRemover.type = "button";
+        btnRemover.className = "pill perigo";
+        btnRemover.textContent = "Remover";
+        btnRemover.addEventListener("click", async () => {
+          if (!confirmando) {
+            confirmando = true;
+            btnRemover.textContent = "Confirmar?";
+            setTimeout(() => {
+              confirmando = false;
+              btnRemover.textContent = "Remover";
+            }, 4000);
+            return;
+          }
+          btnRemover.disabled = true;
+          aviso.textContent = "";
+          try {
+            await SEACApi.apiRequest(`/eventos/deletar/${ev.eventoId}`, { method: "DELETE" });
+            await carregarEventosOrganizador();
+          } catch (erro) {
+            confirmando = false;
+            btnRemover.disabled = false;
+            btnRemover.textContent = "Remover";
+            aviso.textContent = erro.message || "Erro ao remover evento.";
+          }
+        });
+
+        const sub = `${SEACApi.formatDatePtBr(ev.data)} · ${SEACApi.formatTimePtBr(ev.horario)} - ${SEACApi.formatarTipo(ev.tipo)} · ${ev.local || "IFCE"}`;
+        const card = criarItem(
+          ev.nome,
+          sub,
+          [linkDetalhes, linkInscritos, btnRemover],
+          () => { location.href = linkDetalhes.href; }
+        );
+        listaEventos.append(card);
+      });
+      listaEventos.append(aviso);
+    } catch (erro) {
+      const errEl = document.createElement("p");
+      errEl.className = "vazio";
+      errEl.textContent = erro.message || "Erro ao carregar eventos criados.";
+      listaEventos.append(errEl);
+    }
+  }
+
+  async function carregarEventosParticipante() {
+    limparListaMantendoTitulo(listaEventos, "tituloEventos");
+    if ($("tituloEventos")) $("tituloEventos").textContent = "Meus Eventos";
+
+    try {
+      const res = await SEACApi.apiRequest("/inscricoes/minhas");
+      const inscricoes = Array.isArray(res.inscricoes) ? res.inscricoes : [];
+
+      if (inscricoes.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "vazio";
+        vazio.textContent = "Você ainda não possui inscrições em eventos.";
+        listaEventos.append(vazio);
+        return;
+      }
+
+      inscricoes.forEach((ins) => {
+        const presencaTxt = ins.presente ? "Presença confirmada" : "Inscrito";
+        const sub = `${SEACApi.formatDatePtBr(ins.dataEvento)} · ${SEACApi.formatTimePtBr(ins.horarioEvento)} - ${ins.localEvento || "IFCE"} · ${presencaTxt}`;
+        const abrir = () => {
+          location.href = `${base}participante/detalhes.html?id=${encodeURIComponent(ins.eventoId)}`;
+        };
+        const btnAbrir = document.createElement("a");
+        btnAbrir.className = "pill";
+        btnAbrir.href = `${base}participante/detalhes.html?id=${encodeURIComponent(ins.eventoId)}`;
+        btnAbrir.textContent = "Ver evento";
+
+        listaEventos.append(criarItem(ins.nomeEvento, sub, [btnAbrir], abrir));
+      });
+    } catch (erro) {
+      const errEl = document.createElement("p");
+      errEl.className = "vazio";
+      errEl.textContent = erro.message || "Erro ao carregar suas inscrições.";
+      listaEventos.append(errEl);
+    }
+  }
+
+  async function carregarCertificados() {
+    limparListaMantendoTitulo(listaCertificados, "tituloCertificados");
+    if ($("tituloCertificados")) {
+      $("tituloCertificados").textContent = tipoUsuario === "organizador" ? "Meus Certificados" : "Meus Certificados";
+    }
+
+    try {
+      const res = await SEACApi.apiRequest("/certificados/meus");
+      const certificados = Array.isArray(res.certificados) ? res.certificados : [];
+
+      if (certificados.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "vazio";
+        vazio.textContent = "Nenhum certificado disponível no momento.";
+        listaCertificados.append(vazio);
+        return;
+      }
+
+      certificados.forEach((c) => {
+        const link = document.createElement("a");
+        link.className = "pill";
+        link.textContent = "Baixar";
+        link.href = c.urlDownload || "#";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.download = `${c.codigo || "certificado"}.html`;
+
+        const sub = `${c.cargaHoraria || 0} horas - Emitido em ${SEACApi.formatDatePtBr(c.dataEmissao)}`;
+        const card = criarItem(c.nomeEvento || "Certificado", sub, [link]);
+        card.querySelector(".icone-item").textContent = "▤";
+        listaCertificados.append(card);
+      });
+    } catch (erro) {
+      const errEl = document.createElement("p");
+      errEl.className = "vazio";
+      errEl.textContent = erro.message || "Erro ao carregar certificados.";
+      listaCertificados.append(errEl);
+    }
+  }
+
+  if (tipoUsuario === "participante") {
+    await carregarEventosParticipante();
+  } else {
+    await carregarEventosOrganizador();
+  }
+  await carregarCertificados();
+
+  $("sair")?.addEventListener("click", async () => {
+    await SEACApi.logout();
+    location.href = `${base}login/`;
+  });
 })();

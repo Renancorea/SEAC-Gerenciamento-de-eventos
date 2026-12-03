@@ -7,8 +7,17 @@ const senha = document.getElementById("senha");
 const botaoEntrar = document.querySelector(".botao-entrar");
 const toggleSenha = document.getElementById("toggleSenha");
 const linkEsqueci = document.getElementById("linkEsqueci");
+const mensagemLogin = document.getElementById("mensagemLogin");
 
 let tipoUsuario = "participante";
+const params = new URLSearchParams(window.location.search);
+const eventoDestino = params.get("evento");
+
+function mostrarMensagem(texto, isInfo = false) {
+    if (!mensagemLogin) return;
+    mensagemLogin.textContent = texto || "";
+    mensagemLogin.classList.toggle("info", isInfo);
+}
 
 if (toggleSenha && senha) {
     const alternarVisibilidade = () => {
@@ -27,7 +36,13 @@ if (toggleSenha && senha) {
 
 linkEsqueci?.addEventListener("click", event => {
     event.preventDefault();
-    alert("Para redefinir sua senha, entre em contato com a coordenação do campus.");
+    mostrarMensagem("Para redefinir sua senha, procure a coordenação do campus.", true);
+});
+
+document.querySelectorAll(".opcao-social").forEach(btn => {
+    btn.addEventListener("click", () => {
+        mostrarMensagem("Utilize sua matrícula ou SIAPE e senha cadastrados no SEAC.", true);
+    });
 });
 
 function selecionarTipo(tipo) {
@@ -39,6 +54,7 @@ function selecionarTipo(tipo) {
     labelIdentificacao.textContent = participante ? "Matrícula" : "SIAPE";
     identificacao.placeholder = participante ? "Digite sua matrícula" : "Digite seu SIAPE";
     identificacao.value = "";
+    mostrarMensagem("");
     identificacao.focus();
 }
 
@@ -50,37 +66,46 @@ botaoEntrar.addEventListener("click", entrar);
     if (event.key === "Enter") entrar();
 }));
 
-function entrar() {
+async function entrar() {
     const id = identificacao.value.trim();
     const senhaPreenchida = senha.value;
 
     if (!id || !senhaPreenchida) {
-        alert("Preencha sua identificação e senha para entrar.");
+        mostrarMensagem("Preencha sua identificação e senha para entrar.");
         return;
     }
 
-    const usuarios = JSON.parse(localStorage.getItem("seacUsuarios") || "[]");
-    const usuario = usuarios.find(item =>
-        item.tipo === tipoUsuario &&
-        item.identificacao.toLowerCase() === id.toLowerCase() &&
-        item.senha === senhaPreenchida
-    );
+    mostrarMensagem("");
+    botaoEntrar.disabled = true;
+    const textoOriginal = botaoEntrar.textContent;
+    botaoEntrar.textContent = "Entrando...";
 
-    if (!usuario) {
-        alert("Identificação, tipo de conta ou senha incorretos. Confira os dados ou faça seu cadastro.");
-        return;
+    try {
+        const tipoNumerico = tipoUsuario === "organizador" ? 0 : 1;
+        const resposta = await SEACApi.apiRequest("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+                identificador: id,
+                senha: senhaPreenchida,
+                tipo: tipoNumerico
+            })
+        });
+
+        SEACApi.saveSession(resposta.token, resposta.usuario);
+
+        const ehOrganizador = Number(resposta.usuario?.tipo) === 0;
+        if (eventoDestino && /^\d+$/.test(eventoDestino)) {
+            window.location.href = ehOrganizador
+                ? `../organizador/detalhes.html?id=${encodeURIComponent(eventoDestino)}`
+                : `../participante/detalhes.html?id=${encodeURIComponent(eventoDestino)}`;
+            return;
+        }
+
+        window.location.href = ehOrganizador ? "../organizador/" : "../participante/";
+    } catch (erro) {
+        mostrarMensagem(erro.message || "Identificação, tipo de conta ou senha incorretos.");
+    } finally {
+        botaoEntrar.disabled = false;
+        botaoEntrar.textContent = textoOriginal;
     }
-
-    sessionStorage.setItem("seacUsuarioLogado", JSON.stringify({
-        nome: usuario.nome,
-        identificacao: usuario.identificacao,
-        email: usuario.email,
-        tipo: usuario.tipo
-    }));
-
-    localStorage.setItem("seacNomeUsuario", usuario.nome);
-    localStorage.setItem("seacUsuario", usuario.identificacao);
-    localStorage.setItem("seacTipoUsuario", usuario.tipo);
-
-    window.location.href = usuario.tipo === "organizador" ? "../organizador/" : "../participante/";
 }

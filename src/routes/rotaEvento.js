@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
     CadastrarEvento,
     ListarEventos,
+    ListarMeusEventos,
     ListarDetalhesEventos,
     EditarEvento,
     DeletarEvento,
@@ -14,6 +15,7 @@ import {
 const router = Router();
 
 router.post("/cadastrar", CadastrarEvento);
+router.get("/meus", ListarMeusEventos);
 router.get("/pesquisar", PesquisarEventos);
 router.get("/filtrar", FiltrarEventos);
 router.get("/detalhes/:id", ListarDetalhesEventos);

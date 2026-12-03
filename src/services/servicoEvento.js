@@ -131,6 +131,20 @@ export async function listarEventos() {
     return await enriquecerEventos(resultado);
 }
 
+export async function listarEventosPorOrganizador(idOrganizador) {
+    const uid = Number(idOrganizador);
+    if (!uid) {
+        throw new Error("Identificador do organizador não informado.");
+    }
+
+    const resultado = await executar(
+        `SELECT * FROM Evento WHERE idOrganizador = ? ORDER BY data ASC`,
+        [uid]
+    );
+
+    return await enriquecerEventos(resultado);
+}
+
 export async function listarDetalhesEvento(idEvento) {
     if (!idEvento) {
         throw new Error("Identificador do evento não informado.");

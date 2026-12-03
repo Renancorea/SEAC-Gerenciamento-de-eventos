@@ -7,22 +7,24 @@
 <body data-tipo="organizador">
 <header class="topo">
   <a class="marca" href="../../../inicio/" aria-label="Página inicial"><img src="../../../assets/logoSeacTexto.png" alt="SEAC"></a>
-  <a class="usuario-topo" href="../index.html"><span class="rosto">☻</span><span><strong id="nomeTopo">Nome</strong><small>Organizador</small></span><span class="seta">⌄</span></a>
+  <a id="linkPerfilTopo" class="usuario-topo" href="../index.html"><span class="rosto">☻</span><span><strong id="nomeTopo">Organizador</strong><small id="tipoTopo">Organizador</small></span><span class="seta">⌄</span></a>
 </header>
 <section class="hero-perfil"><div class="hero-conteudo">
-  <h1 id="saudacao">Olá!</h1><h2>Organizador</h2>
-  <nav class="nav-org">
+  <h1 id="saudacao">Olá!</h1><h2 id="subtituloHero">Organizador</h2>
+  <nav class="nav-org" aria-label="Navegação do organizador">
     <a href="../../../organizador/index.html">▦ Meus Eventos</a>
     <a href="../../criar-evento/index.html">＋ Criar Evento</a>
     <a class="ativo" href="index.html">♧ Gerenciar Inscritos</a>
     <a href="../certificados/index.html">▤ Certificados</a>
+    <a href="../index.html">☻ Meu Perfil</a>
+    <a id="linkPainelAdm" href="../../perfil-adm/index.html" hidden>⚙ Painel ADM</a>
   </nav>
 </div></section>
 
 <main class="conteudo">
   <div class="titulo-linha">
     <h2>Gerenciar Inscritos</h2>
-    <select class="seletor-evento" id="seletorEvento" aria-label="Selecionar evento"><option value="">NOMES DOS EVENTOS</option></select>
+    <select class="seletor-evento" id="seletorEvento" aria-label="Selecionar evento"><option value="">Selecione um evento</option></select>
   </div>
   <div class="resumo" aria-live="polite">
     <span>Nº de inscritos<strong id="totalInscritos">0</strong></span>
@@ -31,7 +33,7 @@
   </div>
   <section class="cartao" id="areaInscritos">
     <table class="tabela-inscritos">
-      <thead><tr><th>PARTICIPANTE</th><th>MATRÍCULA</th><th>E-MAIL</th><th>PRESENÇA</th></tr></thead>
+      <thead><tr><th>PARTICIPANTE</th><th>MATRÍCULA / SIAPE</th><th>E-MAIL</th><th>PRESENÇA</th></tr></thead>
       <tbody id="corpoInscritos"></tbody>
     </table>
     <p class="sem-dados" id="semInscritos" hidden>Selecione um evento para visualizar os inscritos.</p>
@@ -44,4 +46,5 @@
   <div><h3>DESENVOLVEDORES</h3><span>Renan</span><span>Lucca</span><span>Felipe S</span><span>Felipe M</span><span>Samaya</span></div>
   <div class="linha"></div>
 </footer>
+<script src="../../../shared/api.js"></script>
 <script src="../gerenciar-inscritos.js"></script></body></html>

@@ -104,3 +104,67 @@ export async function cadastrar(dados, usuarioAutenticado = null) {
         adm: admFinal
     };
 }
+
+export async function listarUsuarios() {
+    const [usuarios, inscricoes] = await Promise.all([
+        executar("SELECT usuarioId, nome, email, matricula, siape, tipo, adm FROM Usuario ORDER BY nome ASC"),
+        executar("SELECT usuarioId FROM Inscricao")
+    ]);
+
+    const contagemInscricoes = new Map();
+    for (const ins of inscricoes) {
+        const uid = Number(ins.usuarioId);
+        contagemInscricoes.set(uid, (contagemInscricoes.get(uid) || 0) + 1);
+    }
+
+    return usuarios.map(u => ({
+        usuarioId: u.usuarioId,
+        nome: u.nome,
+        email: u.email,
+        matricula: u.matricula || null,
+        siape: u.siape || null,
+        tipo: Number(u.tipo),
+        adm: Number(u.tipo) === 0 ? Boolean(u.adm) : false,
+        totalInscricoes: contagemInscricoes.get(Number(u.usuarioId)) || 0
+    }));
+}
+
+export async function removerUsuario(idUsuario, idSolicitante) {
+    const uid = Number(idUsuario);
+    if (!uid) {
+        throw new Error("Identificador do usuário não informado.");
+    }
+
+    if (Number(idSolicitante) === uid) {
+        throw new Error("Não é possível remover o próprio usuário administrador autenticado.");
+    }
+
+    const resultado = await executar(
+        "SELECT usuarioId, nome, tipo, adm FROM Usuario WHERE usuarioId = ?",
+        [uid]
+    );
+
+    if (!resultado || resultado.length === 0) {
+        throw new Error("Usuário não encontrado.");
+    }
+
+    const alvo = resultado[0];
+    if (Number(alvo.tipo) === 0 && Boolean(alvo.adm)) {
+        throw new Error("Não é permitido remover uma conta com permissão de administrador.");
+    }
+
+    const eventosDoUsuario = await executar(
+        "SELECT eventoId FROM Evento WHERE idOrganizador = ?",
+        [uid]
+    );
+
+    if (eventosDoUsuario.length > 0) {
+        throw new Error("Não é possível remover este organizador enquanto ele possuir eventos cadastrados.");
+    }
+
+    await executar("DELETE FROM Certificado WHERE usuarioId = ?", [uid]);
+    await executar("DELETE FROM Inscricao WHERE usuarioId = ?", [uid]);
+    await executar("DELETE FROM Usuario WHERE usuarioId = ?", [uid]);
+
+    return { mensagem: "Usuário removido com sucesso." };
+}

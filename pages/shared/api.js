@@ -119,6 +119,12 @@
         return dt.toLocaleDateString("pt-BR");
     }
 
+    function formatTimePtBr(horarioStr) {
+        if (!horarioStr) return "--:--";
+        const match = String(horarioStr).match(/^(\d{2}:\d{2})/);
+        return match ? match[1] : String(horarioStr).slice(0, 5);
+    }
+
     function getDayAndMonth(dataStr) {
         const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
         const match = String(dataStr || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -140,14 +146,15 @@
             academico: "Acadêmico",
             cultural: "Cultural"
         };
-        const chave = String(tipo || "").toLowerCase();
+        const chave = String(tipo || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
         return mapa[chave] || (tipo ? String(tipo) : "Evento");
     }
 
-    function renderizarCardsEventos(gradeEl, eventos, aoAbrir) {
+    function renderizarCardsEventos(gradeEl, eventos, aoAbrir, opcoes = {}) {
         gradeEl.innerHTML = "";
         eventos.forEach((ev, idx) => {
             const { dia, mes } = getDayAndMonth(ev.data);
+            const horario = formatTimePtBr(ev.horario);
             const card = document.createElement("article");
             card.className = "evento-card";
             card.tabIndex = 0;
@@ -156,7 +163,7 @@
 
             const capa = document.createElement("div");
             capa.className = `imagem-evento floresta-${(idx % 4) + 1}`;
-            if (ev.imagem) {
+            if (ev.imagem && /^(\/|https?:\/\/)/i.test(String(ev.imagem))) {
                 capa.style.backgroundImage = `url("${encodeURI(ev.imagem)}")`;
             }
 
@@ -172,7 +179,7 @@
             smallMes.textContent = mes;
             badgeData.append(strongDia, smallMes);
 
-            capa.append(etiqueta, badgeData);
+            capa.append(badgeData, etiqueta);
 
             const conteudo = document.createElement("div");
             conteudo.className = "conteudo-evento";
@@ -189,7 +196,7 @@
             const iconeLocal = document.createElement("img");
             iconeLocal.src = "/assets/iconLocal.png";
             iconeLocal.alt = "Local";
-            local.append(iconeLocal, document.createTextNode(` ${ev.local || "IFCE"}`));
+            local.append(iconeLocal, document.createTextNode(` ${ev.local || "IFCE"} • ${horario}`));
 
             const dados = document.createElement("div");
             dados.className = "dados-evento";
@@ -200,11 +207,21 @@
             dados.append(spanInscritos, spanVagas);
 
             conteudo.append(titulo, organizador, local, dados);
+
+            if (typeof opcoes.acoesCard === "function") {
+                const areaAcoes = opcoes.acoesCard(ev);
+                if (areaAcoes) conteudo.append(areaAcoes);
+            }
+
             card.append(capa, conteudo);
 
             if (typeof aoAbrir === "function") {
-                card.addEventListener("click", () => aoAbrir(ev));
+                card.addEventListener("click", (event) => {
+                    if (event.target.closest(".card-acoes")) return;
+                    aoAbrir(ev);
+                });
                 card.addEventListener("keydown", (event) => {
+                    if (event.target.closest(".card-acoes")) return;
                     if (event.key === "Enter" || event.key === " ") {
                         event.preventDefault();
                         aoAbrir(ev);
@@ -227,6 +244,7 @@
         logout,
         escapeHtml,
         formatDatePtBr,
+        formatTimePtBr,
         getDayAndMonth,
         formatarTipo,
         renderizarCardsEventos

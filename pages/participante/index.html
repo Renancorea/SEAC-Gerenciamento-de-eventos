@@ -33,7 +33,7 @@
       <div class="cabecalho-catalogo">
         <div>
           <h2>Catálogo de Eventos</h2>
-          <p id="contadorEventos">4 Eventos encontrados</p>
+          <p id="contadorEventos">Carregando eventos...</p>
         </div>
         <div class="filtros"><select id="filtroTipo" aria-label="Filtrar por tipo">
             <option value="todos">Todos os tipos</option>
@@ -46,60 +46,7 @@
             <option value="desc">Data mais distante</option>
           </select></div>
       </div>
-      <div class="grade-eventos" id="gradeEventos">
-        <article class="evento-card" data-evento-id="evento-seac-01" tabindex="0" role="link"
-          aria-label="Abrir detalhes do evento">
-          <div class="imagem-evento floresta-1">
-            <span class="etiqueta-tipo">Cientifico</span>
-            <span class="data-evento"><strong>23</strong><small>Set</small></span>
-          </div>
-          <div class="conteudo-evento">
-            <h3>Nome do evento</h3>
-            <p class="organizador">Nome do organizador</p>
-            <span class="local-evento"><img src="../assets/iconLocal.png" alt=""> Local</span>
-            <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-          </div>
-        </article>
-        <article class="evento-card" data-evento-id="evento-seac-02" tabindex="0" role="link"
-          aria-label="Abrir detalhes do evento">
-          <div class="imagem-evento floresta-2">
-            <span class="etiqueta-tipo">Academico</span>
-            <span class="data-evento"><strong>25</strong><small>Set</small></span>
-          </div>
-          <div class="conteudo-evento">
-            <h3>Nome do evento</h3>
-            <p class="organizador">Nome do organizador</p>
-            <span class="local-evento"><img src="../assets/iconLocal.png" alt=""> Local</span>
-            <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-          </div>
-        </article>
-        <article class="evento-card" data-evento-id="evento-seac-03" tabindex="0" role="link"
-          aria-label="Abrir detalhes do evento">
-          <div class="imagem-evento floresta-3">
-            <span class="etiqueta-tipo">Cultural</span>
-            <span class="data-evento"><strong>27</strong><small>Set</small></span>
-          </div>
-          <div class="conteudo-evento">
-            <h3>Nome do evento</h3>
-            <p class="organizador">Nome do organizador</p>
-            <span class="local-evento"><img src="../assets/iconLocal.png" alt=""> Local</span>
-            <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-          </div>
-        </article>
-        <article class="evento-card" data-evento-id="evento-seac-04" tabindex="0" role="link"
-          aria-label="Abrir detalhes do evento">
-          <div class="imagem-evento floresta-4">
-            <span class="etiqueta-tipo">Cientifico</span>
-            <span class="data-evento"><strong>30</strong><small>Set</small></span>
-          </div>
-          <div class="conteudo-evento">
-            <h3>Nome do evento</h3>
-            <p class="organizador">Nome do organizador</p>
-            <span class="local-evento"><img src="../assets/iconLocal.png" alt=""> Local</span>
-            <div class="dados-evento"><span>Nº de inscritos</span><span>Vagas</span></div>
-          </div>
-        </article>
-      </div>
+      <div class="grade-eventos" id="gradeEventos" aria-live="polite"></div>
       <p class="sem-resultados" id="semResultados">Nenhum evento encontrado.</p>
     </section>
   </main>
@@ -117,6 +64,7 @@
     </div>
     <div class="linha-rodape"></div>
   </footer>
+  <script src="../shared/api.js"></script>
   <script src="script.js"></script>
 </body>
 

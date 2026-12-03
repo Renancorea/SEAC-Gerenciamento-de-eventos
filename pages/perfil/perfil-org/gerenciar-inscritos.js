@@ -1,82 +1,146 @@
-(() => {
-  const $ = id => document.getElementById(id);
-  const ler = chave => { try { const v = JSON.parse(localStorage.getItem(chave) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } };
-  let usuario;
-  try {
-    const sessao = sessionStorage.getItem('seacUsuarioLogado');
-    if (!sessao) { location.replace('../../../login/'); return; }
-    usuario = JSON.parse(sessao);
-  } catch { location.replace('../../../login/'); return; }
-  if (!usuario || usuario.tipo !== 'organizador') { location.replace('../../../participante/'); return; }
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const usuario = await SEACApi.validateSession();
+  if (!usuario) {
+    location.replace("../../../login/");
+    return;
+  }
+  if (Number(usuario.tipo) !== 0) {
+    location.replace("../../../participante/");
+    return;
+  }
 
-  const nome = usuario.nome || 'Organizador';
-  const email = (usuario.email || '').toLowerCase();
-  const identificacao = String(usuario.identificacao || usuario.siape || '').toLowerCase();
-  $('nomeTopo').textContent = nome;
-  $('saudacao').textContent = `Olá, ${nome.split(' ')[0]}!`;
+  const ehAdmin = Boolean(usuario.adm);
+  const nome = usuario.nome || "Organizador";
+  $("nomeTopo").textContent = nome;
+  $("saudacao").textContent = `Olá, ${nome.split(" ")[0]}!`;
+  if (ehAdmin) {
+    $("tipoTopo").textContent = "Administrador";
+    $("subtituloHero").textContent = "Organizador · Administrador";
+    $("linkPerfilTopo").href = "../../perfil-adm/index.html";
+    $("linkPainelAdm").hidden = false;
+  }
 
-  const meusEventos = ler('seacEventosDetalhes').filter(e => {
-    const donos = [e.organizador, e.organizadorEmail, e.criadoPor, e.emailOrganizador]
-      .filter(Boolean).map(v => String(v).toLowerCase());
-    return donos.includes(nome.toLowerCase()) || (email && donos.includes(email)) || (identificacao && donos.includes(identificacao));
-  });
-  const seletor = $('seletorEvento');
-  meusEventos.forEach(evento => {
-    const op = document.createElement('option');
-    op.value = evento.id;
-    op.textContent = evento.nome || 'Evento sem nome';
-    seletor.append(op);
-  });
+  const seletor = $("seletorEvento");
+  const corpo = $("corpoInscritos");
+  const texto = (valor) => (valor === undefined || valor === null || valor === "" ? "—" : String(valor));
 
-  const corpo = $('corpoInscritos');
-  const inscricoes = () => ler('seacInscricoes');
-  const salvarInscricoes = lista => localStorage.setItem('seacInscricoes', JSON.stringify(lista));
-  const texto = valor => valor === undefined || valor === null || valor === '' ? '—' : String(valor);
+  let eventosDisponiveis = [];
 
-  function renderizar() {
+  async function carregarInscritosDoEvento(eventoId) {
     corpo.replaceChildren();
-    const evento = meusEventos.find(e => e.id === seletor.value);
+    $("mensagem").textContent = "";
+
+    const evento = eventosDisponiveis.find((e) => Number(e.eventoId) === Number(eventoId));
     if (!evento) {
-      $('semInscritos').hidden = false;
-      $('semInscritos').textContent = meusEventos.length ? 'Selecione um evento para visualizar os inscritos.' : 'Você ainda não possui eventos cadastrados.';
-      $('totalInscritos').textContent = '0'; $('totalVagas').textContent = '—'; $('totalPresencas').textContent = '0';
+      $("semInscritos").hidden = false;
+      $("semInscritos").textContent = eventosDisponiveis.length
+        ? "Selecione um evento para visualizar os inscritos."
+        : "Você ainda não possui eventos cadastrados.";
+      $("totalInscritos").textContent = "0";
+      $("totalVagas").textContent = "—";
+      $("totalPresencas").textContent = "0";
       return;
     }
-    const lista = inscricoes().filter(i => i.eventoId === evento.id);
-    const presentes = lista.filter(i => i.presente === true).length;
-    $('totalInscritos').textContent = lista.length;
-    $('totalVagas').textContent = texto(evento.vagas);
-    $('totalPresencas').textContent = presentes;
-    $('semInscritos').hidden = lista.length > 0;
-    $('semInscritos').textContent = 'Ainda não há participantes inscritos neste evento.';
-    lista.forEach((inscricao, indice) => {
-      const tr = document.createElement('tr');
-      const tdNome = document.createElement('td'); tdNome.textContent = texto(inscricao.usuario || inscricao.nome);
-      const tdId = document.createElement('td'); tdId.textContent = texto(inscricao.usuarioId || inscricao.identificacao);
-      const tdEmail = document.createElement('td');
-      if (inscricao.usuarioEmail || inscricao.email) {
-        const link = document.createElement('a'); link.href = `mailto:${inscricao.usuarioEmail || inscricao.email}`;
-        link.textContent = inscricao.usuarioEmail || inscricao.email; link.style.textDecoration = 'underline'; tdEmail.append(link);
-      } else tdEmail.textContent = '—';
-      const tdPresenca = document.createElement('td');
-      const botao = document.createElement('button');
-      botao.type = 'button'; botao.className = `presenca ${inscricao.presente ? '' : 'nao'}`;
-      botao.textContent = inscricao.presente ? 'VEIO' : 'VEIO?';
-      botao.setAttribute('aria-pressed', String(!!inscricao.presente));
-      botao.addEventListener('click', () => {
-        const atual = inscricoes();
-        const alvo = atual.filter(i => i.eventoId === evento.id)[indice];
-        if (!alvo) return;
-        alvo.presente = !alvo.presente;
-        salvarInscricoes(atual);
-        renderizar();
-        $('mensagem').textContent = alvo.presente ? 'Presença confirmada.' : 'Presença removida.';
+
+    $("semInscritos").hidden = false;
+    $("semInscritos").textContent = "Carregando inscritos...";
+
+    try {
+      const dados = await SEACApi.apiRequest(`/inscricoes/eventos/${evento.eventoId}/inscritos`);
+      const lista = Array.isArray(dados.inscritos) ? dados.inscritos : [];
+      const presentes = lista.filter((i) => Boolean(i.presente)).length;
+
+      $("totalInscritos").textContent = String(dados.quantidadeInscritos ?? lista.length);
+      $("totalVagas").textContent = texto(dados.totalAssentos ?? evento.assentos);
+      $("totalPresencas").textContent = String(presentes);
+
+      $("semInscritos").hidden = lista.length > 0;
+      $("semInscritos").textContent = "Ainda não há participantes inscritos neste evento.";
+
+      lista.forEach((inscricao) => {
+        const tr = document.createElement("tr");
+
+        const tdNome = document.createElement("td");
+        tdNome.textContent = texto(inscricao.nome);
+
+        const tdId = document.createElement("td");
+        tdId.textContent = texto(inscricao.matricula || inscricao.siape);
+
+        const tdEmail = document.createElement("td");
+        if (inscricao.email) {
+          const link = document.createElement("a");
+          link.href = `mailto:${inscricao.email}`;
+          link.textContent = inscricao.email;
+          link.style.textDecoration = "underline";
+          tdEmail.append(link);
+        } else {
+          tdEmail.textContent = "—";
+        }
+
+        const tdPresenca = document.createElement("td");
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = `presenca ${inscricao.presente ? "" : "nao"}`;
+        botao.textContent = inscricao.presente ? "VEIO" : "VEIO?";
+        botao.setAttribute("aria-pressed", String(Boolean(inscricao.presente)));
+
+        botao.addEventListener("click", async () => {
+          botao.disabled = true;
+          try {
+            const novoEstado = !inscricao.presente;
+            await SEACApi.apiRequest("/inscricoes/presenca", {
+              method: "PUT",
+              body: JSON.stringify({
+                usuarioId: inscricao.usuarioId,
+                eventoId: evento.eventoId,
+                presente: novoEstado
+              })
+            });
+            $("mensagem").textContent = novoEstado ? "Presença confirmada." : "Presença removida.";
+            await carregarInscritosDoEvento(evento.eventoId);
+          } catch (erro) {
+            $("mensagem").textContent = erro.message || "Erro ao atualizar presença.";
+            botao.disabled = false;
+          }
+        });
+
+        tdPresenca.append(botao);
+        tr.append(tdNome, tdId, tdEmail, tdPresenca);
+        corpo.append(tr);
       });
-      tdPresenca.append(botao); tr.append(tdNome, tdId, tdEmail, tdPresenca); corpo.append(tr);
-    });
+    } catch (erro) {
+      $("semInscritos").hidden = false;
+      $("semInscritos").textContent = erro.message || "Não foi possível carregar os inscritos.";
+    }
   }
-  seletor.addEventListener('change', renderizar);
-  if (meusEventos.length) seletor.value = meusEventos[0].id;
-  else seletor.disabled = true;
-  renderizar();
+
+  try {
+    const endpoint = ehAdmin ? "/eventos" : "/eventos/meus";
+    const res = await SEACApi.apiRequest(endpoint);
+    eventosDisponiveis = Array.isArray(res.eventos) ? res.eventos : [];
+
+    eventosDisponiveis.forEach((evento) => {
+      const op = document.createElement("option");
+      op.value = String(evento.eventoId);
+      op.textContent = evento.nome || "Evento sem nome";
+      seletor.append(op);
+    });
+
+    const params = new URLSearchParams(location.search);
+    const paramId = Number(params.get("eventoId"));
+    if (paramId && eventosDisponiveis.some((e) => Number(e.eventoId) === paramId)) {
+      seletor.value = String(paramId);
+    } else if (eventosDisponiveis.length > 0) {
+      seletor.value = String(eventosDisponiveis[0].eventoId);
+    } else {
+      seletor.disabled = true;
+    }
+
+    seletor.addEventListener("change", () => carregarInscritosDoEvento(seletor.value));
+    await carregarInscritosDoEvento(seletor.value);
+  } catch (erro) {
+    $("semInscritos").hidden = false;
+    $("semInscritos").textContent = erro.message || "Erro ao carregar lista de eventos.";
+  }
 })();

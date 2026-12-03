@@ -182,6 +182,16 @@ function executarSqlEmMemoria(sql, valores = []) {
         return { insertId: novo.usuarioId, affectedRows: 1 };
     }
 
+    if (/DELETE FROM Usuario WHERE usuarioId = \?/i.test(normalSql)) {
+        const uid = Number(valores[0]);
+        const idx = usuarios.findIndex(u => u.usuarioId === uid);
+        if (idx !== -1) {
+            usuarios.splice(idx, 1);
+            return { affectedRows: 1 };
+        }
+        return { affectedRows: 0 };
+    }
+
     // EVENTO IMAGEM
     if (/SELECT .* FROM EventoImagem WHERE eventoId = \?/i.test(normalSql)) {
         const eid = Number(valores[0]);
@@ -512,6 +522,18 @@ function executarSqlEmMemoria(sql, valores = []) {
         return { affectedRows: 0 };
     }
 
+    if (/DELETE FROM Inscricao WHERE usuarioId = \?/i.test(normalSql)) {
+        const uid = Number(valores[0]);
+        let removidas = 0;
+        for (let i = inscricoes.length - 1; i >= 0; i--) {
+            if (inscricoes[i].usuarioId === uid) {
+                inscricoes.splice(i, 1);
+                removidas++;
+            }
+        }
+        return { affectedRows: removidas };
+    }
+
     // CERTIFICADO
     if (/SELECT .* FROM Usuario .* Inscricao .* Evento .* WHERE u\.usuarioId = \? AND e\.eventoId = \?/i.test(normalSql)) {
         const [uid, eid] = valores.map(Number);
@@ -580,6 +602,18 @@ function executarSqlEmMemoria(sql, valores = []) {
         };
         certificados.push(novo);
         return { insertId: novo.certificadoId, affectedRows: 1 };
+    }
+
+    if (/DELETE FROM Certificado WHERE usuarioId = \?/i.test(normalSql)) {
+        const uid = Number(valores[0]);
+        let removidos = 0;
+        for (let i = certificados.length - 1; i >= 0; i--) {
+            if (certificados[i].usuarioId === uid) {
+                certificados.splice(i, 1);
+                removidos++;
+            }
+        }
+        return { affectedRows: removidos };
     }
 
     return [];

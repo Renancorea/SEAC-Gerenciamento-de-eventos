@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEAC - Painel do Administrador</title>
+  <link rel="icon" type="image/png" href="../../assets/logoSeac.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header class="topo">
+    <a class="marca" href="../../inicio/" aria-label="Página inicial"><img src="../../assets/logoSeacTexto.png" alt="SEAC"></a>
+    <a class="usuario-topo" href="index.html">
+      <span class="rosto">☻</span>
+      <span><strong id="nomeTopo">Administrador</strong><small>Administrador</small></span>
+      <span class="seta">⌄</span>
+    </a>
+  </header>
+
+  <section class="hero-perfil">
+    <div class="hero-conteudo">
+      <h1 id="saudacao">Olá!</h1>
+      <h2>Administrador</h2>
+      <nav class="nav-org" aria-label="Navegação do administrador">
+        <a href="../../organizador/index.html">▦ Meus Eventos</a>
+        <a href="../criar-evento/index.html">＋ Criar Evento</a>
+        <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
+        <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
+        <a href="../perfil-org/index.html">☻ Meu Perfil</a>
+        <a class="ativo" href="index.html">⚙ Painel ADM</a>
+      </nav>
+    </div>
+  </section>
+
+  <main class="conteudo">
+    <section class="secao">
+      <div class="secao-cabecalho">
+        <h2>Dados do Administrador</h2>
+      </div>
+      <div class="dados">
+        <div class="campo"><label>NOME COMPLETO</label><p id="nomeCompleto">—</p></div>
+        <div class="campo"><label>E-MAIL</label><p id="email">—</p></div>
+        <div class="campo"><label>SIAPE</label><p id="siape">—</p></div>
+        <div class="campo"><label>PERFIL</label><p id="perfilTipo">Organizador · Administrador</p></div>
+      </div>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cabecalho">
+        <h2>Gerenciar Usuários (<span id="contadorUsuarios">0</span>)</h2>
+        <div class="busca-tabela">
+          <span aria-hidden="true">⌕</span>
+          <input id="buscaUsuario" type="search" placeholder="Buscar usuário..." autocomplete="off">
+        </div>
+      </div>
+      <div class="tabela-cartao">
+        <div class="tabela-scroll">
+          <table class="tabela-adm">
+            <thead>
+              <tr>
+                <th>NOME</th>
+                <th>MATRÍCULA / SIAPE</th>
+                <th>E-MAIL</th>
+                <th>PERFIL</th>
+                <th>INSCRIÇÕES</th>
+                <th>AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody id="corpoUsuarios"></tbody>
+          </table>
+        </div>
+        <p class="vazio-tabela" id="vazioUsuarios" hidden>Nenhum usuário encontrado.</p>
+      </div>
+      <p class="aviso-inline" id="avisoUsuarios" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cabecalho">
+        <h2>Gerenciar Eventos (<span id="contadorEventos">0</span>)</h2>
+        <div class="busca-tabela">
+          <span aria-hidden="true">⌕</span>
+          <input id="buscaEvento" type="search" placeholder="Buscar evento..." autocomplete="off">
+        </div>
+      </div>
+      <div class="tabela-cartao">
+        <div class="tabela-scroll">
+          <table class="tabela-adm">
+            <thead>
+              <tr>
+                <th>EVENTO</th>
+                <th>ORGANIZADOR</th>
+                <th>DATA</th>
+                <th>TIPO</th>
+                <th>INSCRITOS</th>
+                <th>AÇÕES</th>
+              </tr>
+            </thead>
+            <tbody id="corpoEventos"></tbody>
+          </table>
+        </div>
+        <p class="vazio-tabela" id="vazioEventos" hidden>Nenhum evento encontrado.</p>
+      </div>
+      <p class="aviso-inline" id="avisoEventos" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="secao">
+      <div class="secao-cabecalho">
+        <h2>Geração de Relatórios</h2>
+      </div>
+      <div class="grade-relatorios">
+        <article class="cartao-relatorio">
+          <div class="icone-relatorio" aria-hidden="true">▤</div>
+          <h3>Relatório de Eventos</h3>
+          <p class="resumo-relatorio" id="resumoRelEventos">Carregando dados...</p>
+          <ul class="previa-lista" id="previaRelEventos"></ul>
+          <button type="button" class="btn-exportar" id="btnRelatorioEventos">⇩ Exportar Relatório</button>
+          <div class="resultado-relatorio" id="statusRelEventos" role="status"></div>
+        </article>
+
+        <article class="cartao-relatorio">
+          <div class="icone-relatorio" aria-hidden="true">👥</div>
+          <h3>Relatório de Participantes</h3>
+          <p class="resumo-relatorio" id="resumoRelUsuarios">Carregando dados...</p>
+          <ul class="previa-lista" id="previaRelUsuarios"></ul>
+          <button type="button" class="btn-exportar" id="btnRelatorioUsuarios">⇩ Exportar Relatório</button>
+          <div class="resultado-relatorio" id="statusRelUsuarios" role="status"></div>
+        </article>
+
+        <article class="cartao-relatorio">
+          <div class="icone-relatorio" aria-hidden="true">📋</div>
+          <h3>Relatório de Inscrições</h3>
+          <p class="resumo-relatorio" id="resumoRelInscricoes">Carregando dados...</p>
+          <select id="seletorEventoRelatorio" class="seletor-relatorio" aria-label="Selecionar evento para relatório">
+            <option value="">Selecione um evento</option>
+          </select>
+          <ul class="previa-lista" id="previaRelInscricoes"></ul>
+          <button type="button" class="btn-exportar" id="btnRelatorioInscricoes">⇩ Exportar Relatório</button>
+          <div class="resultado-relatorio" id="statusRelInscricoes" role="status"></div>
+        </article>
+      </div>
+    </section>
+
+    <div class="sair-area">
+      <button class="sair" id="sair" type="button">⇥ &nbsp;Sair</button>
+    </div>
+  </main>
+
+  <div class="modal" id="modalConfirmacao" aria-hidden="true">
+    <div class="modal-conteudo">
+      <button class="fechar" type="button" id="fecharModalConfirmacao" aria-label="Fechar">×</button>
+      <h2 id="tituloConfirmacao">Confirmar remoção</h2>
+      <p id="textoConfirmacao" class="modal-texto"></p>
+      <p id="erroConfirmacao" class="modal-erro" role="status"></p>
+      <div class="modal-botoes">
+        <button type="button" class="btn-cancelar" id="cancelarConfirmacao">Cancelar</button>
+        <button type="button" class="btn-confirmar-perigo" id="confirmarAcaoPerigo">Remover</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="rodape">
+    <div>
+      <div class="logo-rodape"><img src="../../assets/logoSeac.png" alt="SEAC">SEAC</div>
+      <p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p>
+    </div>
+    <div>
+      <h3>NAVEGAÇÃO</h3>
+      <a href="../../inicio/">Catálogo de eventos</a>
+      <a href="../../organizador/index.html">Meus eventos</a>
+      <a href="../perfil-org/index.html">Meu perfil</a>
+    </div>
+    <div>
+      <h3>DESENVOLVEDORES</h3>
+      <span>Renan</span>
+      <span>Lucca</span>
+      <span>Felipe S</span>
+      <span>Felipe M</span>
+      <span>Samaya</span>
+    </div>
+    <div class="linha"></div>
+  </footer>
+
+  <script src="../../shared/api.js"></script>
+  <script src="script.js"></script>
+</body>
+
+</html>
