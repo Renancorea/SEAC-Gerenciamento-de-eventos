@@ -52,10 +52,11 @@ a {
   font-size: 15px;
 }
 
-.usuario-topo .rosto {
-  font-size: 29px;
-  color: var(--lima);
-  line-height: 1;
+.usuario-topo .rosto-icone {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .usuario-topo small {
@@ -73,7 +74,7 @@ a {
   background: var(--verde);
   color: #f8f5e8;
   min-height: 220px;
-  padding: 54px max(11.7vw, 28px) 18px;
+  padding: 58px max(11.7vw, 28px) 0;
   position: relative;
   overflow: hidden;
 }
@@ -130,7 +131,10 @@ a {
 }
 
 .nav-org a {
-  padding: 6px 7px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 7px;
   border-bottom: 3px solid transparent;
   transition: border-color .15s, color .15s;
 }
@@ -139,6 +143,23 @@ a {
 .nav-org a.ativo {
   border-color: var(--lima);
   color: #eff4df;
+}
+
+.icone-nav {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: block;
+}
+
+.icone-nav-claro {
+  filter: brightness(0) saturate(100%) invert(83%) sepia(24%) saturate(566%) hue-rotate(41deg) brightness(93%) contrast(88%);
+}
+
+.nav-org a:hover .icone-nav-claro,
+.nav-org a.ativo .icone-nav-claro {
+  filter: brightness(0) saturate(100%) invert(96%) sepia(13%) saturate(380%) hue-rotate(36deg) brightness(102%) contrast(94%);
 }
 
 .conteudo {
@@ -201,6 +222,13 @@ a {
   gap: 8px;
   padding: 0 14px;
   color: #7c8574;
+}
+
+.busca-tabela .icone-busca {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .busca-tabela input {
@@ -356,14 +384,20 @@ a {
 }
 
 .icone-relatorio {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   background: #eef2e2;
   color: var(--verde);
   display: grid;
   place-items: center;
-  font-size: 17px;
+}
+
+.icone-relatorio img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  display: block;
 }
 
 .cartao-relatorio h3 {

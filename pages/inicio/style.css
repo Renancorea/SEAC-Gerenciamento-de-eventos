@@ -67,10 +67,17 @@ a {
 }
 
 .icone-busca {
-    color: #c1d596;
-    font-size: 20px;
-    line-height: 1;
-    transform: rotate(-20deg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.icone-busca img {
+    width: 16px;
+    height: 16px;
+    object-fit: contain;
+    display: block;
 }
 
 .busca input {

@@ -13,8 +13,8 @@
     }
 
     const linkPerfilDetalhes = document.getElementById("linkPerfilDetalhes");
-    if (linkPerfilDetalhes && tipoUsuario === "organizador" && usuario.adm) {
-        linkPerfilDetalhes.href = "../perfil/perfil-adm/index.html";
+    if (linkPerfilDetalhes && tipoUsuario === "organizador") {
+        linkPerfilDetalhes.href = "../perfil/perfil-org/index.html";
     }
 
     const params = new URLSearchParams(location.search);
@@ -52,7 +52,7 @@
         if (eventoAtual.imagem && /^(\/|https?:\/\/)/i.test(String(eventoAtual.imagem))) {
             const capa = document.querySelector(".capa");
             if (capa) {
-                capa.style.background = `linear-gradient(0deg, rgba(12, 49, 29, .88), rgba(0, 0, 0, .12)), url("${encodeURI(eventoAtual.imagem)}") center 48%/cover no-repeat`;
+                capa.style.background = `linear-gradient(0deg, rgba(12, 49, 29, .88), rgba(0, 0, 0, .12)), url("${encodeURI(SEACApi.resolveBackendUrl(eventoAtual.imagem))}") center 48%/cover no-repeat`;
             }
         }
 
@@ -73,7 +73,7 @@
         }
 
         const podeGerenciar = tipoPagina === "organizador" &&
-            (Boolean(usuario.adm) || Number(eventoAtual.idOrganizador) === Number(usuario.usuarioId));
+            (usuario.adm === true || Number(eventoAtual.idOrganizador) === Number(usuario.usuarioId));
         if ($("areaEditar")) {
             $("areaEditar").style.display = podeGerenciar ? "flex" : "none";
         }
@@ -121,8 +121,7 @@
 
     await carregarDetalhes();
 
-    if (tipoPagina === "participante") {
-        if ($("areaEditar")) $("areaEditar").style.display = "none";
+    if ($("painelInscricao")) {
         try {
             statusInscricao = await SEACApi.apiRequest(`/inscricoes/usuario/${usuario.usuarioId}/evento/${idEvento}`);
         } catch {
@@ -156,7 +155,7 @@
                 const msg = document.createElement("span");
                 msg.textContent = "Certificado pronto: ";
                 const link = document.createElement("a");
-                link.href = cert.urlDownload;
+                link.href = SEACApi.resolveBackendUrl(cert.urlDownload);
                 link.target = "_blank";
                 link.rel = "noopener";
                 link.textContent = "Abrir certificado";
@@ -167,47 +166,69 @@
         });
     }
 
-    // Comentários locais por evento
-    const chaveComentarios = `seacComentarios_${idEvento}`;
-    const comentariosIniciais = [];
-
-    function renderComentarios() {
-        let lista = JSON.parse(localStorage.getItem(chaveComentarios) || "null");
-        if (!lista) {
-            lista = comentariosIniciais;
-            localStorage.setItem(chaveComentarios, JSON.stringify(lista));
-        }
+    // Comentários persistidos no MySQL por evento
+    async function renderComentarios() {
         const container = $("listaComentarios");
         if (!container) return;
         container.innerHTML = "";
-        lista.forEach((c) => {
-            const article = document.createElement("article");
-            article.className = "comentario";
-            const topo = document.createElement("div");
-            topo.className = "comentario-topo";
-            const nome = document.createElement("strong");
-            nome.textContent = c.nome;
-            const data = document.createElement("time");
-            data.textContent = c.data;
-            topo.append(nome, data);
-            const p = document.createElement("p");
-            p.textContent = c.texto;
-            article.append(topo, p);
-            container.append(article);
-        });
-    }
-    renderComentarios();
 
-    $("formComentario")?.addEventListener("submit", (e) => {
+        try {
+            const res = await SEACApi.apiRequest(`/comentarios/evento/${idEvento}`);
+            const lista = Array.isArray(res.comentarios) ? res.comentarios : [];
+            if (lista.length === 0) {
+                const vazio = document.createElement("p");
+                vazio.className = "sem-comentarios";
+                vazio.textContent = "Nenhum comentário ainda. Seja o primeiro a comentar!";
+                container.append(vazio);
+                return;
+            }
+            lista.forEach((c) => {
+                const article = document.createElement("article");
+                article.className = "comentario";
+                const topo = document.createElement("div");
+                topo.className = "comentario-topo";
+                const nome = document.createElement("strong");
+                nome.textContent = c.nomeUsuario || c.nome || "Usuário SEAC";
+                const data = document.createElement("time");
+                data.textContent = SEACApi.formatDatePtBr(c.dataCriacao || c.data);
+                topo.append(nome, data);
+                const p = document.createElement("p");
+                p.textContent = c.texto;
+                article.append(topo, p);
+                container.append(article);
+            });
+        } catch (erro) {
+            const errEl = document.createElement("p");
+            errEl.textContent = erro.message || "Não foi possível carregar os comentários.";
+            container.append(errEl);
+        }
+    }
+    await renderComentarios();
+
+    $("formComentario")?.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const texto = $("textoComentario").value.trim();
+        const campo = $("textoComentario");
+        const aviso = $("avisoComentario");
+        const texto = campo.value.trim();
         if (!texto) return;
-        const lista = JSON.parse(localStorage.getItem(chaveComentarios) || "[]");
-        lista.unshift({ nome: usuario.nome, texto, data: new Date().toLocaleDateString("pt-BR") });
-        localStorage.setItem(chaveComentarios, JSON.stringify(lista));
-        $("textoComentario").value = "";
-        $("avisoComentario").textContent = "Comentário salvo.";
-        renderComentarios();
+
+        const btnSubmit = e.target.querySelector('button[type="submit"]');
+        if (btnSubmit) btnSubmit.disabled = true;
+        if (aviso) aviso.textContent = "Publicando comentário...";
+
+        try {
+            await SEACApi.apiRequest("/comentarios", {
+                method: "POST",
+                body: JSON.stringify({ eventoId: idEvento, texto })
+            });
+            campo.value = "";
+            if (aviso) aviso.textContent = "Comentário publicado.";
+            await renderComentarios();
+        } catch (erro) {
+            if (aviso) aviso.textContent = erro.message || "Erro ao salvar comentário.";
+        } finally {
+            if (btnSubmit) btnSubmit.disabled = false;
+        }
     });
 
     $("baixarMaterial")?.addEventListener("click", (e) => {
@@ -365,7 +386,7 @@
                     const msg = document.createElement("span");
                     msg.textContent = "Relatório gerado: ";
                     const link = document.createElement("a");
-                    link.href = res.relatorio.urlDownload;
+                    link.href = SEACApi.resolveBackendUrl(res.relatorio.urlDownload);
                     link.target = "_blank";
                     link.rel = "noopener";
                     link.download = `${res.relatorio.codigo || "relatorio-evento"}.html`;

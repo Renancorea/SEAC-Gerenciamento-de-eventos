@@ -10,10 +10,12 @@
     return;
   }
 
-  if (!usuario.adm) {
+  if (usuario.adm !== true) {
     location.replace("../perfil-org/index.html");
     return;
   }
+
+  document.body.hidden = false;
 
   const $ = (id) => document.getElementById(id);
 
@@ -272,7 +274,7 @@
         const span = document.createElement("span");
         span.textContent = "Pronto: ";
         const link = document.createElement("a");
-        link.href = url;
+        link.href = SEACApi.resolveBackendUrl(url);
         link.target = "_blank";
         link.rel = "noopener";
         link.download = `${res.relatorio.codigo || "relatorio-seac"}.html`;

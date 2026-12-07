@@ -5,7 +5,7 @@ a{text-decoration:none;color:inherit}
 .topo{height:60px;background:var(--topo);display:flex;align-items:center;justify-content:space-between;padding:0 max(5.5vw,22px);color:#f7f5e9}
 .marca img{width:45px;height:45px;object-fit:contain}
 .usuario-topo{display:flex;align-items:center;gap:10px;color:#f7f5e9;font-size:15px}
-.usuario-topo .rosto{font-size:29px;color:var(--lima);line-height:1}
+.usuario-topo .rosto-icone{width:28px;height:28px;object-fit:contain;flex-shrink:0}
 .usuario-topo small{display:block;color:#b8cf86;font-size:12px}
 .usuario-topo .seta{color:#b8cf86;font-size:14px}
 .hero{background:var(--verde);color:#f8f5e8;padding:48px max(11.7vw,28px) 0;position:relative;overflow:hidden}
@@ -14,7 +14,10 @@ a{text-decoration:none;color:inherit}
 .hero:after{width:118px;height:118px;right:2.5%;top:83px}
 .hero-conteudo{position:relative;z-index:1}
 .hero h1{font:900 clamp(40px,5vw,62px) Georgia,serif}.hero h2{font:24px Georgia,serif;color:#b8cf86;margin-top:5px}
-nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}nav a{padding:10px 6px;color:#b8cf86;border-bottom:3px solid transparent;transition:border-color .15s,color .15s}nav a:hover,nav a.ativo{border-color:var(--lima);color:#eff4df}nav a[hidden]{display:none}
+nav{display:flex;gap:24px;flex-wrap:wrap;margin-top:28px}nav a{display:inline-flex;align-items:center;gap:7px;padding:10px 6px;color:#b8cf86;border-bottom:3px solid transparent;transition:border-color .15s,color .15s}nav a:hover,nav a.ativo{border-color:var(--lima);color:#eff4df}nav a[hidden]{display:none}
+.icone-nav{width:17px;height:17px;object-fit:contain;flex-shrink:0;display:block}
+.icone-nav-claro{filter:brightness(0) saturate(100%) invert(83%) sepia(24%) saturate(566%) hue-rotate(41deg) brightness(93%) contrast(88%)}
+nav a:hover .icone-nav-claro,nav a.ativo .icone-nav-claro{filter:brightness(0) saturate(100%) invert(96%) sepia(13%) saturate(380%) hue-rotate(36deg) brightness(102%) contrast(94%)}
 .conteudo{max-width:875px;margin:28px auto 72px;padding:0 18px}.conteudo h2{font:bold 26px Georgia,serif;margin-bottom:22px;color:var(--verde)}
 form{background:var(--branco);border-radius:14px;padding:26px;display:grid;gap:10px}
 label{font-size:14px;color:#5c7f3e;margin-top:7px}

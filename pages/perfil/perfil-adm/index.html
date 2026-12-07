@@ -9,11 +9,11 @@
   <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
+<body hidden>
   <header class="topo">
     <a class="marca" href="../../inicio/" aria-label="Página inicial"><img src="../../assets/logoSeacTexto.png" alt="SEAC"></a>
-    <a class="usuario-topo" href="index.html">
-      <span class="rosto">☻</span>
+    <a class="usuario-topo" href="../perfil-org/index.html">
+      <img class="rosto-icone" src="../../assets/iconRosto.png" alt="">
       <span><strong id="nomeTopo">Administrador</strong><small>Administrador</small></span>
       <span class="seta">⌄</span>
     </a>
@@ -24,12 +24,12 @@
       <h1 id="saudacao">Olá!</h1>
       <h2>Administrador</h2>
       <nav class="nav-org" aria-label="Navegação do administrador">
-        <a href="../../organizador/index.html">▦ Meus Eventos</a>
-        <a href="../criar-evento/index.html">＋ Criar Evento</a>
-        <a href="../perfil-org/gerenciar-inscritos/index.html">♧ Gerenciar Inscritos</a>
-        <a href="../perfil-org/certificados/index.html">▤ Certificados</a>
-        <a href="../perfil-org/index.html">☻ Meu Perfil</a>
-        <a class="ativo" href="index.html">⚙ Painel ADM</a>
+        <a href="../perfil-org/meus-eventos/index.html"><img class="icone-nav icone-nav-claro" src="../../assets/iconCalendario.png" alt="">Meus Eventos</a>
+        <a href="../criar-evento/index.html"><img class="icone-nav" src="../../assets/iconCriarEvento.png" alt="">Criar Evento</a>
+        <a href="../perfil-org/gerenciar-inscritos/index.html"><img class="icone-nav" src="../../assets/iconCabeca.png" alt="">Gerenciar Inscritos</a>
+        <a href="../perfil-org/certificados/index.html"><img class="icone-nav" src="../../assets/iconCertificado.png" alt="">Certificados</a>
+        <a href="../perfil-org/index.html"><img class="icone-nav" src="../../assets/iconRosto.png" alt="">Meu Perfil</a>
+        <a class="ativo" href="index.html">Painel ADM</a>
       </nav>
     </div>
   </section>
@@ -51,7 +51,7 @@
       <div class="secao-cabecalho">
         <h2>Gerenciar Usuários (<span id="contadorUsuarios">0</span>)</h2>
         <div class="busca-tabela">
-          <span aria-hidden="true">⌕</span>
+          <img class="icone-busca" src="../../assets/iconLupa.png" alt="">
           <input id="buscaUsuario" type="search" placeholder="Buscar usuário..." autocomplete="off">
         </div>
       </div>
@@ -80,7 +80,7 @@
       <div class="secao-cabecalho">
         <h2>Gerenciar Eventos (<span id="contadorEventos">0</span>)</h2>
         <div class="busca-tabela">
-          <span aria-hidden="true">⌕</span>
+          <img class="icone-busca" src="../../assets/iconLupa.png" alt="">
           <input id="buscaEvento" type="search" placeholder="Buscar evento..." autocomplete="off">
         </div>
       </div>
@@ -111,7 +111,7 @@
       </div>
       <div class="grade-relatorios">
         <article class="cartao-relatorio">
-          <div class="icone-relatorio" aria-hidden="true">▤</div>
+          <div class="icone-relatorio" aria-hidden="true"><img src="../../assets/iconCalendario.png" alt=""></div>
           <h3>Relatório de Eventos</h3>
           <p class="resumo-relatorio" id="resumoRelEventos">Carregando dados...</p>
           <ul class="previa-lista" id="previaRelEventos"></ul>
@@ -120,7 +120,7 @@
         </article>
 
         <article class="cartao-relatorio">
-          <div class="icone-relatorio" aria-hidden="true">👥</div>
+          <div class="icone-relatorio" aria-hidden="true"><img src="../../assets/iconCabeca.png" alt=""></div>
           <h3>Relatório de Participantes</h3>
           <p class="resumo-relatorio" id="resumoRelUsuarios">Carregando dados...</p>
           <ul class="previa-lista" id="previaRelUsuarios"></ul>
@@ -129,7 +129,7 @@
         </article>
 
         <article class="cartao-relatorio">
-          <div class="icone-relatorio" aria-hidden="true">📋</div>
+          <div class="icone-relatorio" aria-hidden="true"><img src="../../assets/iconCertificado.png" alt=""></div>
           <h3>Relatório de Inscrições</h3>
           <p class="resumo-relatorio" id="resumoRelInscricoes">Carregando dados...</p>
           <select id="seletorEventoRelatorio" class="seletor-relatorio" aria-label="Selecionar evento para relatório">
@@ -167,8 +167,8 @@
     </div>
     <div>
       <h3>NAVEGAÇÃO</h3>
-      <a href="../../inicio/">Catálogo de eventos</a>
-      <a href="../../organizador/index.html">Meus eventos</a>
+      <a href="../../organizador/index.html">Catálogo de eventos</a>
+      <a href="../perfil-org/meus-eventos/index.html">Meus eventos</a>
       <a href="../perfil-org/index.html">Meu perfil</a>
     </div>
     <div>

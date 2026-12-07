@@ -1,8 +1,40 @@
 (function (global) {
-    // Centralize aqui a URL base da API ao hospedar frontend e backend separadamente
-    const API_BASE = global.SEAC_API_BASE || "/api";
+    // CONFIGURAÇÃO CENTRALIZADA DA API:
+    // - Quando frontend e backend estão no mesmo servidor (desenvolvimento ou produção integrada), mantenha "".
+    // - Quando o frontend for publicado separado do backend (ex: Netlify/Vercel + Render/Railway),
+    //   defina a URL pública do backend abaixo, ex: "https://seac-backend.onrender.com"
+    const PRODUCAO_API_ORIGIN = "";
+
+    const scriptAtual = typeof document !== "undefined" ? document.currentScript : null;
+    const pagesRootUrl = scriptAtual && scriptAtual.src
+        ? new URL("../", scriptAtual.src).href
+        : "";
+
+    const metaApiOrigin = typeof document !== "undefined"
+        ? document.querySelector('meta[name="seac-api-origin"]')?.getAttribute("content")
+        : "";
+
+    const isLocalhost = typeof location !== "undefined" &&
+        /^(localhost|127\.0\.0\.1)$/i.test(location.hostname);
+
+    const rawOrigin = global.SEAC_API_ORIGIN
+        || metaApiOrigin
+        || (isLocalhost ? "" : PRODUCAO_API_ORIGIN);
+
+    const API_ORIGIN = String(rawOrigin || "").trim().replace(/\/+$/, "");
+    const API_BASE = global.SEAC_API_BASE || (API_ORIGIN ? `${API_ORIGIN}/api` : "/api");
     const TOKEN_KEY = "seac_token";
     const USER_KEY = "seac_usuario";
+
+    function resolveBackendUrl(caminho) {
+        if (!caminho) return "#";
+        const texto = String(caminho).trim();
+        if (/^(https?:\/\/|#|mailto:|blob:)/i.test(texto)) return texto;
+        if (API_ORIGIN && texto.startsWith("/")) {
+            return `${API_ORIGIN}${texto}`;
+        }
+        return texto;
+    }
 
     function getToken() {
         return sessionStorage.getItem(TOKEN_KEY) || "";
@@ -164,7 +196,7 @@
             const capa = document.createElement("div");
             capa.className = `imagem-evento floresta-${(idx % 4) + 1}`;
             if (ev.imagem && /^(\/|https?:\/\/)/i.test(String(ev.imagem))) {
-                capa.style.backgroundImage = `url("${encodeURI(ev.imagem)}")`;
+                capa.style.backgroundImage = `url("${encodeURI(resolveBackendUrl(ev.imagem))}")`;
             }
 
             const etiqueta = document.createElement("span");
@@ -194,7 +226,7 @@
             const local = document.createElement("span");
             local.className = "local-evento";
             const iconeLocal = document.createElement("img");
-            iconeLocal.src = "/assets/iconLocal.png";
+            iconeLocal.src = pagesRootUrl ? `${pagesRootUrl}assets/iconLocal.png` : "/assets/iconLocal.png";
             iconeLocal.alt = "Local";
             local.append(iconeLocal, document.createTextNode(` ${ev.local || "IFCE"} • ${horario}`));
 
@@ -234,7 +266,9 @@
     }
 
     global.SEACApi = {
+        API_ORIGIN,
         API_BASE,
+        resolveBackendUrl,
         getToken,
         getStoredUser,
         saveSession,

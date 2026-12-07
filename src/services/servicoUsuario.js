@@ -162,6 +162,7 @@ export async function removerUsuario(idUsuario, idSolicitante) {
         throw new Error("Não é possível remover este organizador enquanto ele possuir eventos cadastrados.");
     }
 
+    await executar("DELETE FROM Comentario WHERE usuarioId = ?", [uid]);
     await executar("DELETE FROM Certificado WHERE usuarioId = ?", [uid]);
     await executar("DELETE FROM Inscricao WHERE usuarioId = ?", [uid]);
     await executar("DELETE FROM Usuario WHERE usuarioId = ?", [uid]);

@@ -2,8 +2,58 @@ import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { executar } from "../db/conexao.js";
 
-// Gerenciador de sessões
-const sessoesAtivas = new Map();
+// Segredo de assinatura de sessão (em produção, configure SESSION_SECRET no ambiente)
+const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+const DURACAO_SESSAO_MS = 7 * 24 * 60 * 60 * 1000;
+const tokensRevogados = new Set();
+
+function gerarTokenAssinado(usuarioId) {
+    const payload = Buffer.from(
+        JSON.stringify({
+            uid: Number(usuarioId),
+            exp: Date.now() + DURACAO_SESSAO_MS,
+            jti: crypto.randomBytes(8).toString("hex")
+        }),
+        "utf8"
+    ).toString("base64url");
+
+    const assinatura = crypto
+        .createHmac("sha256", SESSION_SECRET)
+        .update(payload)
+        .digest("base64url");
+
+    return `${payload}.${assinatura}`;
+}
+
+function validarTokenAssinado(token) {
+    if (!token || typeof token !== "string" || !token.includes(".")) return null;
+    if (tokensRevogados.has(token)) return null;
+
+    const partes = token.split(".");
+    if (partes.length !== 2) return null;
+
+    const [payloadB64, assinaturaB64] = partes;
+    const assinaturaEsperada = crypto
+        .createHmac("sha256", SESSION_SECRET)
+        .update(payloadB64)
+        .digest("base64url");
+
+    const bufRecebida = Buffer.from(assinaturaB64);
+    const bufEsperada = Buffer.from(assinaturaEsperada);
+    if (bufRecebida.length !== bufEsperada.length || !crypto.timingSafeEqual(bufRecebida, bufEsperada)) {
+        return null;
+    }
+
+    try {
+        const dados = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
+        if (!dados || !dados.uid || !dados.exp || Date.now() > Number(dados.exp)) {
+            return null;
+        }
+        return dados;
+    } catch {
+        return null;
+    }
+}
 
 export async function login(dados) {
     const {
@@ -56,8 +106,8 @@ export async function login(dados) {
         throw new Error("Credenciais inválidas. Verifique o número de identificação e senha informados.");
     }
 
-    // Criar token de sessão para encerramento de sessão coerente
-    const token = crypto.randomBytes(32).toString("hex");
+    // Criar token assinado para sessão persistente entre reinicializações
+    const token = gerarTokenAssinado(usuario.usuarioId);
     const usuarioLimpo = {
         usuarioId: usuario.usuarioId,
         nome: usuario.nome,
@@ -68,11 +118,6 @@ export async function login(dados) {
         adm: Number(usuario.tipo) === 0 ? Boolean(usuario.adm) : false
     };
 
-    sessoesAtivas.set(token, {
-        ...usuarioLimpo,
-        criadoEm: new Date()
-    });
-
     return {
         token,
         usuario: usuarioLimpo
@@ -80,28 +125,25 @@ export async function login(dados) {
 }
 
 export async function logout(token) {
-    if (token && sessoesAtivas.has(token)) {
-        sessoesAtivas.delete(token);
-        return true;
+    if (token) {
+        tokensRevogados.add(token);
     }
     return true;
 }
 
 export async function verificarSessao(token) {
-    if (!token) return null;
-    const sessao = sessoesAtivas.get(token);
-    if (!sessao) return null;
+    const dadosToken = validarTokenAssinado(token);
+    if (!dadosToken) return null;
 
     // Revalida o usuário no banco para não confiar em cache desatualizado
     const resultado = await executar(
         `SELECT usuarioId, nome, email, matricula, siape, tipo, adm
          FROM Usuario
          WHERE usuarioId = ?`,
-        [sessao.usuarioId]
+        [Number(dadosToken.uid)]
     );
 
     if (!resultado || resultado.length === 0) {
-        sessoesAtivas.delete(token);
         return null;
     }
 

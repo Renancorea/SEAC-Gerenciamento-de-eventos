@@ -10,14 +10,13 @@
     return;
   }
 
-  const ehAdmin = Boolean(usuario.adm);
+  const ehAdmin = usuario.adm === true;
   const nome = usuario.nome || "Organizador";
   $("nomeTopo").textContent = nome;
   $("saudacao").textContent = `Olá, ${nome.split(" ")[0]}!`;
   if (ehAdmin) {
     $("tipoTopo").textContent = "Administrador";
     $("subtituloHero").textContent = "Organizador · Administrador";
-    $("linkPerfilTopo").href = "../../perfil-adm/index.html";
     $("linkPainelAdm").hidden = false;
   }
 
@@ -94,7 +93,7 @@
         if (cert) {
           emitidos++;
           const link = document.createElement("a");
-          link.href = cert.urlDownload;
+          link.href = SEACApi.resolveBackendUrl(cert.urlDownload);
           link.target = "_blank";
           link.rel = "noopener";
           link.download = `${cert.codigo || "certificado"}.html`;

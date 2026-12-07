@@ -118,7 +118,7 @@ async function verificarSessaoHeader() {
             const primeiroNome = String(usuarioAutenticado.nome || "Usuário").split(" ")[0];
             const destinoArea = Number(usuarioAutenticado.tipo) === 0 ? "../organizador/" : "../participante/";
             const destinoPerfil = Number(usuarioAutenticado.tipo) === 0
-                ? (usuarioAutenticado.adm ? "../perfil/perfil-adm/index.html" : "../perfil/perfil-org/index.html")
+                ? "../perfil/perfil-org/index.html"
                 : "../perfil/perfil-participante/index.html";
             linkEntrar.textContent = `Olá, ${primeiroNome}`;
             linkEntrar.href = destinoPerfil;

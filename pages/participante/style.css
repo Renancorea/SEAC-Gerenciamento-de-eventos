@@ -70,9 +70,17 @@ a {
 }
 
 .icone-busca {
-  color: #c1d596;
-  font-size: 20px;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icone-busca img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
 }
 
 .busca input {
@@ -113,15 +121,16 @@ a {
   background: #ffffff12;
 }
 
-.perfil-abrir span:not(.perfil-emoji):not(.perfil-seta) {
+.perfil-abrir span:not(.perfil-seta) {
   display: flex;
   flex-direction: column;
 }
 
-.perfil-emoji {
-  color: var(--verde);
-  font-size: 28px;
-  line-height: 1;
+.icone-rosto {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .perfil small {

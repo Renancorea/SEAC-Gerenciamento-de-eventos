@@ -24,7 +24,7 @@ export async function RelatorioGeralUsuarios(requisicao, resposta) {
 
 export async function RelatorioGeralEventos(requisicao, resposta) {
     try {
-        await exigirAutenticacao(requisicao, { organizador: true });
+        await exigirAutenticacao(requisicao, { admin: true });
         const relatorio = await relatorioGeralEventos();
 
         return resposta.status(200).json({

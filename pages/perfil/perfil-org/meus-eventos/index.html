@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEAC - Meus Eventos (Organizador)</title>
+<link rel="icon" type="image/png" href="../../../assets/logoSeac.png">
+<link rel="stylesheet" href="../../style.css">
+</head>
+<body data-tipo="organizador">
+<header class="topo">
+  <a class="marca" href="../../../inicio/" aria-label="Página inicial"><img src="../../../assets/logoSeacTexto.png" alt="SEAC"></a>
+  <a class="usuario-topo" href="../index.html"><img class="rosto-icone" src="../../../assets/iconRosto.png" alt=""><span><strong id="nomeTopo">Organizador</strong><small id="tipoTopo">Organizador</small></span><span class="seta">⌄</span></a>
+</header>
+<section class="hero-perfil"><div class="hero-conteudo">
+  <h1 id="saudacao">Olá!</h1><h2 id="subtitulo">Organizador</h2>
+  <nav class="nav-org" aria-label="Navegação do organizador">
+      <a class="ativo" href="index.html"><img class="icone-nav icone-nav-claro" src="../../../assets/iconCalendario.png" alt="">Meus Eventos</a>
+      <a href="../../criar-evento/index.html"><img class="icone-nav" src="../../../assets/iconCriarEvento.png" alt="">Criar Evento</a>
+      <a href="../gerenciar-inscritos/index.html"><img class="icone-nav" src="../../../assets/iconCabeca.png" alt="">Gerenciar Inscritos</a>
+      <a href="../certificados/index.html"><img class="icone-nav" src="../../../assets/iconCertificado.png" alt="">Certificados</a>
+      <a href="../index.html"><img class="icone-nav" src="../../../assets/iconRosto.png" alt="">Meu Perfil</a>
+      <a id="linkPainelAdm" href="../../perfil-adm/index.html" hidden>Painel ADM</a>
+    </nav>
+</div></section>
+<main class="conteudo">
+  <section class="secao">
+    <div class="secao-topo">
+      <h2>Eventos Criados</h2>
+      <a class="pill destaque" href="../../criar-evento/index.html">Criar Evento</a>
+    </div>
+    <div id="listaMeusEventos"></div>
+    <p class="aviso-secao" id="avisoMeusEventos" role="status" aria-live="polite"></p>
+  </section>
+  <div class="sair-area"><button class="sair" id="sair" type="button">⇥ &nbsp;Sair</button></div>
+</main>
+
+<div class="modal" id="modalEdicao" aria-hidden="true">
+  <form class="modal-conteudo" id="formEdicao">
+    <button class="fechar" type="button" id="fecharModalEdicao" aria-label="Fechar">×</button>
+    <h2>Editar evento</h2>
+    <label>Nome do evento<input id="editarNome" required maxlength="120"></label>
+    <div class="modal-duas">
+      <label>Tipo
+        <select id="editarTipo" required>
+          <option value="cientifico">Científico</option>
+          <option value="academico">Acadêmico</option>
+          <option value="cultural">Cultural</option>
+        </select>
+      </label>
+      <label>Local<input id="editarLocal" required></label>
+    </div>
+    <div class="modal-duas">
+      <label>Data<input id="editarData" type="date" required></label>
+      <label>Horário<input id="editarHorario" type="time" required></label>
+    </div>
+    <div class="modal-duas">
+      <label>Número de vagas<input id="editarAssentos" type="number" min="1" step="1" required></label>
+      <label>Carga horária (h)<input id="editarCargaHoraria" type="number" min="1" step="1" required></label>
+    </div>
+    <label>Descrição<textarea id="editarDescricao" rows="3" required></textarea></label>
+    <p class="modal-erro" id="erroEdicao" role="status"></p>
+    <div class="modal-botoes">
+      <button type="button" class="botao-cancelar" id="cancelarEdicao">Cancelar</button>
+      <button type="submit" class="botao-salvar" id="salvarEdicao">Salvar alterações</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="modalConfirmarExclusao" aria-hidden="true">
+  <div class="modal-conteudo">
+    <button class="fechar" type="button" id="fecharModalExclusao" aria-label="Fechar">×</button>
+    <h2>Excluir evento</h2>
+    <p id="textoConfirmarExclusao" class="modal-texto"></p>
+    <p class="modal-erro" id="erroExclusao" role="status"></p>
+    <div class="modal-botoes">
+      <button type="button" class="botao-cancelar" id="cancelarExclusao">Cancelar</button>
+      <button type="button" class="botao-perigo" id="confirmarExclusao">Confirmar exclusão</button>
+    </div>
+  </div>
+</div>
+
+<footer class="rodape">
+  <div><div class="logo-rodape"><img src="../../../assets/logoSeac.png" alt="SEAC">SEAC</div><p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p></div>
+  <div><h3>NAVEGAÇÃO</h3><a href="../../../organizador/index.html">Catálogo de eventos</a><a href="../../criar-evento/index.html">Criar evento</a><a href="../index.html">Meu perfil</a><a href="../../../inicio/">Página inicial</a></div>
+  <div><h3>DESENVOLVEDORES</h3><span>Renan</span><span>Lucca</span><span>Felipe Matos</span><span>Samaya</span></div>
+  <div class="linha"></div>
+</footer>
+<script src="../../../shared/api.js"></script>
+<script src="../meus-eventos.js"></script>
+</body></html>

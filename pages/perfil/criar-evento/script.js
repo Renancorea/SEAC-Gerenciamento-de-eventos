@@ -10,14 +10,13 @@
     return;
   }
 
-  const ehAdmin = Boolean(usuario.adm);
+  const ehAdmin = usuario.adm === true;
   const nome = usuario.nome || "Organizador";
   document.getElementById("nomeTopo").textContent = nome;
   document.getElementById("primeiroNome").textContent = nome.split(" ")[0];
   if (ehAdmin) {
     document.getElementById("tipoTopo").textContent = "Administrador";
     document.getElementById("subtituloHero").textContent = "Organizador · Administrador";
-    document.getElementById("linkPerfilTopo").href = "../perfil-adm/index.html";
     document.getElementById("linkPainelAdm").hidden = false;
   }
 
@@ -103,7 +102,7 @@
       mensagem.classList.add("sucesso");
       mensagem.textContent = "Evento cadastrado com sucesso! Redirecionando para Meus Eventos...";
       setTimeout(() => {
-        location.href = "../../organizador/index.html";
+        location.href = "../perfil-org/meus-eventos/index.html";
       }, 650);
     } catch (erro) {
       mensagem.textContent = erro.message || "Não foi possível cadastrar o evento.";
@@ -113,6 +112,10 @@
   });
 
   document.getElementById("cancelar").addEventListener("click", () => {
-    location.href = "../../organizador/index.html";
+    if (document.referrer && document.referrer.includes("/organizador/")) {
+      location.href = "../../organizador/index.html";
+      return;
+    }
+    location.href = "../perfil-org/meus-eventos/index.html";
   });
 })();

@@ -11,9 +11,9 @@
 
 <body data-tipo="organizador">
     <header class="topo"><a href="./" class="marca"><img src="../assets/logoSeacTexto.png" alt="SEAC"></a>
-      <a class="perfil-detalhes" id="linkPerfilDetalhes" href="../perfil/perfil-org/index.html" aria-label="Abrir meu perfil">☻ <span>Meu perfil</span> ⌄</a></header>
+      <a class="perfil-detalhes" id="linkPerfilDetalhes" href="../perfil/perfil-org/index.html" aria-label="Abrir meu perfil"><img class="icone-rosto" src="../assets/iconRosto.png" alt=""> <span>Meu perfil</span> ⌄</a></header>
     <section class="capa">
-        <div class="capa-interna"><a class="voltar" href="./">‹ Voltar aos meus eventos</a>
+        <div class="capa-interna"><a class="voltar" href="./">‹ Voltar ao catálogo</a>
             <div class="titulo-capa">
                 <div>
                     <h1 id="nomeEvento">Carregando evento...</h1>
@@ -25,13 +25,13 @@
     <main class="conteudo">
         <div class="coluna-principal">
             <div class="resumo">
-                <article class="info"><span class="icone">▦</span><strong>DATA</strong>
+                <article class="info"><span class="icone"><img src="../assets/iconCalendario.png" alt=""></span><strong>DATA</strong>
                     <p id="dataEvento">—</p>
                 </article>
-                <article class="info"><span class="icone">◷</span><strong>HORÁRIO</strong>
+                <article class="info"><span class="icone"><img src="../assets/iconRelogio.png" alt=""></span><strong>HORÁRIO</strong>
                     <p id="horarioEvento">—</p>
                 </article>
-                <article class="info"><span class="icone">♧</span><strong>LOCAL</strong>
+                <article class="info"><span class="icone"><img src="../assets/iconLocal.png" alt=""></span><strong>LOCAL</strong>
                     <p id="localEvento">—</p>
                 </article>
             </div>
@@ -41,7 +41,7 @@
             </section>
             <section class="secao materiais">
                 <h2>Arquivos e Materiais</h2><a class="arquivo" href="#" id="baixarMaterial"><span
-                        class="arquivo-icone">▤</span><span><b>Resumo informativo do evento</b><small>TXT · Baixar programação e dados do evento</small></span><span class="download">⇩</span></a>
+                        class="arquivo-icone"><img src="../assets/iconCertificado.png" alt=""></span><span><b>Resumo informativo do evento</b><small>TXT · Baixar programação e dados do evento</small></span><span class="download">⇩</span></a>
             </section>
             <section class="secao comentarios">
                 <h2>Comentários</h2>
@@ -54,9 +54,12 @@
             </section>
         </div>
         <aside class="lateral">
-            <section class="cartao-inscricao" id="painelResumoVagas">
+            <section class="cartao-inscricao" id="painelInscricao">
                 <div class="numeros"><span>Nº Inscritos<strong id="numeroInscritos">0</strong></span><span>Nº
                         Vagas<strong id="numeroVagas">0</strong></span></div>
+                <button class="botao botao-inscrever" id="inscrever" type="button">Inscrever-se</button>
+                <button class="botao botao-inscrever" id="btnCertificado" type="button" style="display:none; margin-top:10px;">Emitir Certificado</button>
+                <p class="estado-inscricao" id="estadoInscricao" aria-live="polite"></p>
             </section>
             <section class="cartao">
                 <h3>Informações Rápidas</h3>
@@ -86,7 +89,7 @@
                 </ul>
             </section>
         </aside>
-        <div class="editar-area" id="areaEditar">
+        <div class="editar-area" id="areaEditar" style="display:none;">
             <p class="aviso-organizador" id="avisoOrganizador" role="status" aria-live="polite"></p>
             <div class="botoes-org">
                 <button class="botao botao-sec" id="verInscritos" type="button">Ver inscritos</button>
@@ -102,7 +105,7 @@
             <p>Plataforma oficial de eventos<br>científicos e acadêmicos do<br>Instituto Federal Campus Cedro</p>
         </div>
         <div class="rodape-coluna">
-            <h3>NAVEGAÇÃO</h3><a href="./">Meus eventos</a><a href="../inicio/">Página inicial</a><a
+            <h3>NAVEGAÇÃO</h3><a href="./">Catálogo de eventos</a><a href="../inicio/">Página inicial</a><a
                 href="../perfil/perfil-org/index.html">Meu perfil</a>
         </div>
         <div class="rodape-coluna">

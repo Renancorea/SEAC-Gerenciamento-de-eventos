@@ -1,18 +1,37 @@
+import "dotenv/config";
 import mysql from "mysql2";
 import bcrypt from "bcryptjs";
 
-// Configurações da conexão MySQL
+const possuiConfigMySql = Boolean(process.env.DB_HOST && String(process.env.DB_HOST).trim() !== "");
+const hostEhLocal = !possuiConfigMySql || /^(localhost|127\.0\.0\.1)$/i.test(String(process.env.DB_HOST).trim());
+const exigirMysqlEstrito =
+    process.env.NODE_ENV === "production" ||
+    process.env.REQUIRE_MYSQL === "true" ||
+    (possuiConfigMySql && !hostEhLocal);
+
+// Configurações da conexão MySQL (via variáveis de ambiente)
 const configConexao = {
     host: process.env.DB_HOST || "localhost",
     port: Number(process.env.DB_PORT) || 3306,
     user: process.env.DB_USER || "root",
     password: process.env.DB_PASSWORD || "",
     database: process.env.DB_NAME || "seac",
-    connectTimeout: 2000
+    waitForConnections: true,
+    connectionLimit: Number(process.env.DB_CONNECTION_LIMIT) || 10,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0,
+    connectTimeout: Number(process.env.DB_CONNECT_TIMEOUT) || 10000
 };
 
-// Armazenamento em memória para execução contínua caso o MySQL externo esteja indisponível
-let usarBancoEmMemoria = !process.env.DB_HOST;
+if (process.env.DB_SSL === "true") {
+    configConexao.ssl = {
+        rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED !== "false"
+    };
+}
+
+// Modo em memória apenas para desenvolvimento/prévia quando não houver MySQL configurado ou acessível localmente
+let usarBancoEmMemoria = !possuiConfigMySql;
 
 const usuarios = [
     {
@@ -116,6 +135,9 @@ let nextCertificadoId = 1;
 
 const eventoImagens = [];
 let nextImagemId = 1;
+
+const comentarios = [];
+let nextComentarioId = 1;
 
 function toBoolean(val) {
     return val === true || val === 1 || val === "1" || val === "true";
@@ -616,41 +638,78 @@ function executarSqlEmMemoria(sql, valores = []) {
         return { affectedRows: removidos };
     }
 
+    // COMENTARIO
+    if (/SELECT .* FROM Comentario .* WHERE c\.eventoId = \?/i.test(normalSql)) {
+        const eid = Number(valores[0]);
+        return comentarios
+            .filter(c => c.eventoId === eid)
+            .map(c => {
+                const u = usuarios.find(user => user.usuarioId === c.usuarioId);
+                return {
+                    ...c,
+                    nomeUsuario: u?.nome || "Usuário SEAC"
+                };
+            })
+            .sort((a, b) => b.comentarioId - a.comentarioId);
+    }
+
+    if (/INSERT INTO Comentario/i.test(normalSql)) {
+        const [texto, usuarioId, eventoId] = valores;
+        const novo = {
+            comentarioId: nextComentarioId++,
+            texto,
+            dataCriacao: new Date(),
+            usuarioId: Number(usuarioId),
+            eventoId: Number(eventoId)
+        };
+        comentarios.push(novo);
+        return { insertId: novo.comentarioId, affectedRows: 1 };
+    }
+
+    if (/DELETE FROM Comentario WHERE usuarioId = \?/i.test(normalSql)) {
+        const uid = Number(valores[0]);
+        let removidos = 0;
+        for (let i = comentarios.length - 1; i >= 0; i--) {
+            if (comentarios[i].usuarioId === uid) {
+                comentarios.splice(i, 1);
+                removidos++;
+            }
+        }
+        return { affectedRows: removidos };
+    }
+
     return [];
 }
 
-// Inicializa conexão MySQL com mysql2 apenas quando DB_HOST estiver configurado
-let poolOuConexao = null;
-if (process.env.DB_HOST) {
-    try {
-        poolOuConexao = mysql.createConnection(configConexao);
-        poolOuConexao.on("error", (err) => {
-            console.warn("[SEAC] Erro assíncrono no MySQL (" + err.message + "). Mantendo modo em memória.");
-            usarBancoEmMemoria = true;
-        });
-    } catch (err) {
-        console.warn("[SEAC] Não foi possível instanciar mysql2, ativando banco em memória:", err.message);
-        usarBancoEmMemoria = true;
-    }
+// Inicializa pool MySQL com mysql2 quando DB_HOST estiver configurado
+let pool = null;
+if (possuiConfigMySql) {
+    pool = mysql.createPool(configConexao);
 }
 
 const Conexao = {
     connect(callback) {
-        if (!poolOuConexao || usarBancoEmMemoria) {
-            usarBancoEmMemoria = true;
-            console.log("[SEAC] Conexão ativa no modo em memória.");
+        if (usarBancoEmMemoria || !pool) {
+            console.log("[SEAC] DB_HOST não configurado. Conexão ativa no modo em memória (desenvolvimento/prévia).");
             if (typeof callback === "function") callback(null);
             return;
         }
 
-        poolOuConexao.connect((err) => {
+        pool.getConnection((err, connection) => {
             if (err) {
-                console.warn("[SEAC] Servidor MySQL local não alcançado (" + err.message + "). Alternando para modo em memória.");
-                usarBancoEmMemoria = true;
-                if (typeof callback === "function") callback(null);
+                if (!exigirMysqlEstrito && (err.code === "ECONNREFUSED" || err.code === "ENOTFOUND")) {
+                    usarBancoEmMemoria = true;
+                    console.warn("[SEAC] MySQL local indisponível na inicialização (" + err.message + "). Ativando modo em memória apenas para prévia/desenvolvimento.");
+                    if (typeof callback === "function") callback(null);
+                    return;
+                }
+                console.error("[SEAC] Erro ao conectar ao MySQL (" + configConexao.host + ":" + configConexao.port + "):", err.message);
+                if (typeof callback === "function") callback(err);
                 return;
             }
-            console.log("[SEAC] Conectado com sucesso ao MySQL:", configConexao.database);
+            connection.release();
+            usarBancoEmMemoria = false;
+            console.log("[SEAC] Pool conectado com sucesso ao MySQL:", configConexao.database);
             if (typeof callback === "function") callback(null);
         });
     },
@@ -671,18 +730,13 @@ const Conexao = {
             return;
         }
 
-        poolOuConexao.query(sql, valores, (err, res) => {
+        pool.query(sql, valores, (err, res) => {
             if (err) {
-                console.warn("[SEAC] Erro na query MySQL, aplicando fallback em memória:", err.message);
-                usarBancoEmMemoria = true;
-                try {
-                    const fallbackRes = executarSqlEmMemoria(sql, valores);
-                    return callback(null, fallbackRes);
-                } catch (fallbackErr) {
-                    return callback(fallbackErr);
-                }
+                console.error("[SEAC] Erro na query MySQL:", err.message);
+                if (typeof callback === "function") callback(err);
+                return;
             }
-            callback(null, res);
+            if (typeof callback === "function") callback(null, res);
         });
     },
 
@@ -702,30 +756,34 @@ const Conexao = {
             return;
         }
 
-        poolOuConexao.execute(sql, valores, (err, res) => {
+        pool.execute(sql, valores, (err, res) => {
             if (err) {
-                console.warn("[SEAC] Erro no execute MySQL, aplicando fallback em memória:", err.message);
-                usarBancoEmMemoria = true;
-                try {
-                    const fallbackRes = executarSqlEmMemoria(sql, valores);
-                    return callback(null, fallbackRes);
-                } catch (fallbackErr) {
-                    return callback(fallbackErr);
-                }
+                console.error("[SEAC] Erro no execute MySQL:", err.message);
+                if (typeof callback === "function") callback(err);
+                return;
             }
-            callback(null, res);
+            if (typeof callback === "function") callback(null, res);
         });
     }
 };
 
-// Conectar imediatamente
-Conexao.connect((err) => {
-    if (err) {
-        console.error("Erro ao conectar no banco de dados:", err);
-    }
+// Conectar imediatamente ao iniciar e expor promessa da verificação inicial
+let resolverConexaoInicial;
+const promessaConexaoInicial = new Promise((resolve) => {
+    resolverConexaoInicial = resolve;
 });
 
-// Função auxiliar baseada em Promise conforme padrão exigido pelo projeto
+Conexao.connect((err) => {
+    if (err) {
+        console.error("[SEAC] Falha na conexão inicial com o MySQL:", err.message);
+    }
+    resolverConexaoInicial();
+});
+
+export function aguardarConexaoInicial() {
+    return promessaConexaoInicial;
+}
+
 export function executar(sql, valores = []) {
     return new Promise((resolve, reject) => {
         Conexao.execute(sql, valores, (erro, resultado) => {
@@ -736,6 +794,15 @@ export function executar(sql, valores = []) {
             resolve(resultado);
         });
     });
+}
+
+export async function verificarSaudeBanco() {
+    await aguardarConexaoInicial();
+    if (usarBancoEmMemoria) {
+        return { modo: "memoria", conectado: true };
+    }
+    await executar("SELECT 1 AS ok");
+    return { modo: "mysql", conectado: true, database: configConexao.database };
 }
 
 export default Conexao;

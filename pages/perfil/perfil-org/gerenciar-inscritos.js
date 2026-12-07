@@ -10,14 +10,13 @@
     return;
   }
 
-  const ehAdmin = Boolean(usuario.adm);
+  const ehAdmin = usuario.adm === true;
   const nome = usuario.nome || "Organizador";
   $("nomeTopo").textContent = nome;
   $("saudacao").textContent = `Olá, ${nome.split(" ")[0]}!`;
   if (ehAdmin) {
     $("tipoTopo").textContent = "Administrador";
     $("subtituloHero").textContent = "Organizador · Administrador";
-    $("linkPerfilTopo").href = "../../perfil-adm/index.html";
     $("linkPainelAdm").hidden = false;
   }
 
