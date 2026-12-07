@@ -88,8 +88,9 @@ body {
 }
 
 .titulo-capa h1 {
-    font-family: 'Lilita One', Georgia, serif;
+    font-family: 'DM Sans', Arial, sans-serif;
     font-size: 44px;
+    font-weight: bold;
     line-height: 1.1;
     margin: 0;
     color: #fff;
@@ -97,7 +98,7 @@ body {
 
 .titulo-capa p {
     margin: 0;
-    color: #d7e2ce;
+    color: #B5CE8A;
     font-size: 16px;
 }
 
@@ -148,7 +149,7 @@ body {
 
 .info strong {
     display: block;
-    color: #648747;
+    color: #7BAE34;
     font-size: 16px;
     margin-bottom: 7px;
 }
@@ -164,7 +165,7 @@ body {
 }
 
 .secao h2 {
-    font: bold 26px Georgia, serif;
+    font: bold 26px 'DM Sans', Arial, sans-serif;
     color: var(--escuro);
     margin: 0 0 18px;
 }

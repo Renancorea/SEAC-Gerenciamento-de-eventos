@@ -169,10 +169,7 @@
 
     // Comentários locais por evento
     const chaveComentarios = `seacComentarios_${idEvento}`;
-    const comentariosIniciais = [
-        { nome: "Ana Clara Lima Borges", texto: "Excelente organização! Sugiro que na próxima edição haja um espaço dedicado a startups do próprio IFCE apresentarem seus projetos.", data: "20/05/2026" },
-        { nome: "Renan Lima Correia", texto: "O credenciamento poderia ser mais ágil. Talvez um sistema de QR Code para entrada agilize o processo no próximo evento.", data: "20/05/2026" }
-    ];
+    const comentariosIniciais = [];
 
     function renderComentarios() {
         let lista = JSON.parse(localStorage.getItem(chaveComentarios) || "null");

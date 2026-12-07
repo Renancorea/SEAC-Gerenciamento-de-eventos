@@ -176,7 +176,7 @@
 
   async function carregarEventosParticipante() {
     limparListaMantendoTitulo(listaEventos, "tituloEventos");
-    if ($("tituloEventos")) $("tituloEventos").textContent = "Meus Eventos";
+    if ($("tituloEventos")) $("tituloEventos").textContent = "Minhas Inscrições";
 
     try {
       const res = await SEACApi.apiRequest("/inscricoes/minhas");
