@@ -1,4 +1,4 @@
 node_modules/
 postman/
 .postman/
-.env.example
+.env
