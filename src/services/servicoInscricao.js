@@ -18,7 +18,7 @@ export async function inscrever(idUsuario, idEvento) {
     }
 
     const eventoResultado = await executar(
-        `SELECT eventoId, nome, assentos FROM Evento WHERE eventoId = ?`,
+        `SELECT eventoId, nome, assentos, idOrganizador FROM Evento WHERE eventoId = ?`,
         [eid]
     );
 
@@ -27,6 +27,12 @@ export async function inscrever(idUsuario, idEvento) {
     }
 
     const evento = eventoResultado[0];
+
+    if (Number(evento.idOrganizador) === uid) {
+        const erro = new Error("O organizador não pode se inscrever no próprio evento.");
+        erro.status = 403;
+        throw erro;
+    }
 
     const inscricaoExistente = await executar(
         `SELECT * FROM Inscricao WHERE usuarioId = ? AND eventoId = ?`,

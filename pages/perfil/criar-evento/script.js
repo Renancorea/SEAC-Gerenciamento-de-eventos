@@ -23,6 +23,84 @@
   const form = document.getElementById("formEvento");
   const mensagem = document.getElementById("mensagem");
   const btnCriar = document.getElementById("btnCriar");
+  const inputImagem = document.getElementById("imagemEvento");
+  const btnSelecionarImagem = document.getElementById("btnSelecionarImagem");
+  const btnRemoverImagem = document.getElementById("btnRemoverImagem");
+  const previewImagemBox = document.getElementById("previewImagemBox");
+  const previewImagem = document.getElementById("previewImagem");
+  const statusImagemTexto = document.getElementById("statusImagemTexto");
+  const nomeArquivoImagem = document.getElementById("nomeArquivoImagem");
+  const PREVIEW_PADRAO = "../../assets/fundoFloresta.png";
+  const TAMANHO_MAX_IMAGEM = 3 * 1024 * 1024;
+  const TIPOS_IMAGEM_PERMITIDOS = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
+  let imagemSelecionada = null;
+
+  function limparImagemSelecionada() {
+    imagemSelecionada = null;
+    if (inputImagem) inputImagem.value = "";
+    if (previewImagem) previewImagem.src = PREVIEW_PADRAO;
+    previewImagemBox?.classList.remove("selecionada");
+    if (statusImagemTexto) statusImagemTexto.textContent = "Nenhuma imagem selecionada";
+    if (nomeArquivoImagem) nomeArquivoImagem.textContent = "PNG, JPG, JPEG ou WEBP · máx. 3 MB";
+    if (btnSelecionarImagem) btnSelecionarImagem.textContent = "Selecionar imagem";
+    if (btnRemoverImagem) btnRemoverImagem.hidden = true;
+  }
+
+  btnSelecionarImagem?.addEventListener("click", () => {
+    inputImagem?.click();
+  });
+
+  btnRemoverImagem?.addEventListener("click", () => {
+    limparImagemSelecionada();
+  });
+
+  inputImagem?.addEventListener("change", () => {
+    const arquivo = inputImagem.files?.[0];
+    if (!arquivo) return;
+
+    mensagem.classList.remove("sucesso");
+    mensagem.textContent = "";
+
+    const extensaoValida = /\.(png|jpe?g|webp)$/i.test(arquivo.name || "");
+    const tipoValido = TIPOS_IMAGEM_PERMITIDOS.has(String(arquivo.type || "").toLowerCase()) || (!arquivo.type && extensaoValida);
+    if (!tipoValido) {
+      limparImagemSelecionada();
+      mensagem.textContent = "Formato de imagem inválido. Selecione um arquivo PNG, JPG, JPEG ou WEBP.";
+      return;
+    }
+
+    if (arquivo.size > TAMANHO_MAX_IMAGEM) {
+      limparImagemSelecionada();
+      mensagem.textContent = "A imagem selecionada excede o limite de 3 MB.";
+      return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const dataUrl = typeof leitor.result === "string" ? leitor.result : "";
+      if (!/^data:image\/(png|jpeg|jpg|webp);base64,/i.test(dataUrl)) {
+        limparImagemSelecionada();
+        mensagem.textContent = "Não foi possível ler a imagem selecionada.";
+        return;
+      }
+
+      imagemSelecionada = {
+        nomeImagem: arquivo.name,
+        imagemBase64: dataUrl
+      };
+      if (previewImagem) previewImagem.src = dataUrl;
+      previewImagemBox?.classList.add("selecionada");
+      if (statusImagemTexto) statusImagemTexto.textContent = "Imagem selecionada";
+      if (nomeArquivoImagem) nomeArquivoImagem.textContent = arquivo.name;
+      if (btnSelecionarImagem) btnSelecionarImagem.textContent = "Trocar imagem";
+      if (btnRemoverImagem) btnRemoverImagem.hidden = false;
+    };
+    leitor.onerror = () => {
+      limparImagemSelecionada();
+      mensagem.textContent = "Erro ao carregar a imagem selecionada.";
+    };
+    leitor.readAsDataURL(arquivo);
+  });
 
   function calcularCargaHoraria(inicio, termino) {
     const [hi, mi] = String(inicio || "").split(":").map(Number);
@@ -97,6 +175,21 @@
             })
           )
         );
+      }
+
+      if (eventoId && imagemSelecionada?.imagemBase64) {
+        try {
+          await SEACApi.apiRequest(`/eventos/${eventoId}/imagem`, {
+            method: "POST",
+            body: JSON.stringify(imagemSelecionada)
+          });
+        } catch (erroImagem) {
+          mensagem.textContent = `Evento cadastrado, mas a imagem não pôde ser enviada (${erroImagem.message}). Redirecionando para Meus Eventos...`;
+          setTimeout(() => {
+            location.href = "../perfil-org/meus-eventos/index.html";
+          }, 1600);
+          return;
+        }
       }
 
       mensagem.classList.add("sucesso");

@@ -9,7 +9,10 @@
 <body>
 <header class="topo">
   <a class="marca" href="../../inicio/" aria-label="Página inicial"><img src="../../assets/logoSeacTexto.png" alt="SEAC"></a>
-  <a id="linkPerfilTopo" href="../perfil-org/index.html" class="usuario-topo"><img class="rosto-icone" src="../../assets/iconRosto.png" alt=""><span><strong id="nomeTopo">Organizador</strong><small id="tipoTopo">Organizador</small></span><span class="seta">⌄</span></a>
+  <div class="topo-acoes">
+    <a class="btn-voltar-topo" href="../../organizador/index.html">Voltar</a>
+    <a id="linkPerfilTopo" href="../perfil-org/index.html" class="usuario-topo"><img class="rosto-icone" src="../../assets/iconRosto.png" alt=""><span><strong id="nomeTopo">Organizador</strong><small id="tipoTopo">Organizador</small></span><span class="seta">⌄</span></a>
+  </div>
 </header>
 <section class="hero">
   <div class="hero-conteudo">
@@ -52,6 +55,21 @@
     <textarea id="descricao" required rows="4" placeholder="Descreva os objetivos e programação do evento..."></textarea>
     <label for="vagas">NÚMERO DE VAGAS</label>
     <input id="vagas" type="number" min="1" step="1" required placeholder="Ex: 80">
+    <label for="imagemEvento">IMAGEM DE APRESENTAÇÃO (OPCIONAL)</label>
+    <div class="campo-imagem">
+      <div class="preview-imagem" id="previewImagemBox">
+        <img id="previewImagem" src="../../assets/fundoFloresta.png" alt="Prévia da imagem do evento">
+      </div>
+      <div class="info-imagem">
+        <strong id="statusImagemTexto">Nenhuma imagem selecionada</strong>
+        <span id="nomeArquivoImagem">PNG, JPG, JPEG ou WEBP · máx. 3 MB</span>
+      </div>
+      <div class="acoes-imagem">
+        <input id="imagemEvento" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+        <button type="button" id="btnSelecionarImagem" class="btn-img">Selecionar imagem</button>
+        <button type="button" id="btnRemoverImagem" class="btn-img remover" hidden>Remover</button>
+      </div>
+    </div>
     <div class="botoes">
       <button type="button" id="cancelar" class="cancelar">Cancelar</button>
       <button type="submit" id="btnCriar" class="criar">Criar Evento</button>

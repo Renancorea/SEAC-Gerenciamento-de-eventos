@@ -1,5 +1,6 @@
 import fs from "fs";
 import path from "path";
+import crypto from "crypto";
 import { executar } from "../db/conexao.js";
 
 async function enriquecerEventos(listaEventos) {
@@ -385,6 +386,40 @@ export async function filtrarEventos(filtros = {}) {
     return resultado;
 }
 
+async function uploadImagemCloudinary(imagemBase64, publicId) {
+    const cloudName = String(process.env.CLOUDINARY_CLOUD_NAME || "").trim();
+    const apiKey = String(process.env.CLOUDINARY_API_KEY || "").trim();
+    const apiSecret = String(process.env.CLOUDINARY_API_SECRET || "").trim();
+    if (!cloudName || !apiKey || !apiSecret) {
+        return null;
+    }
+
+    const timestamp = Math.floor(Date.now() / 1000);
+    const folder = "seac/eventos";
+    const paramsToSign = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+    const signature = crypto.createHash("sha1").update(paramsToSign).digest("hex");
+
+    const form = new URLSearchParams();
+    form.set("file", imagemBase64);
+    form.set("api_key", apiKey);
+    form.set("timestamp", String(timestamp));
+    form.set("folder", folder);
+    form.set("public_id", publicId);
+    form.set("signature", signature);
+
+    const resposta = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
+        method: "POST",
+        body: form
+    });
+
+    const dados = await resposta.json().catch(() => ({}));
+    if (!resposta.ok || !dados.secure_url) {
+        throw new Error(dados.error?.message || "Falha ao enviar imagem para o armazenamento externo.");
+    }
+
+    return dados.secure_url;
+}
+
 export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin = false) {
     const eid = Number(idEvento);
     if (!eid) {
@@ -411,7 +446,7 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
 
     const match = imagemBase64.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
     if (!match) {
-        throw new Error("Formato de imagem inválido. Envie PNG, JPG ou WEBP.");
+        throw new Error("Formato de imagem inválido. Envie PNG, JPG, JPEG ou WEBP.");
     }
 
     const extensao = match[1].toLowerCase() === "jpeg" ? "jpg" : match[1].toLowerCase();
@@ -421,17 +456,29 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
         throw new Error("A imagem deve ter no máximo 3 MB.");
     }
 
-    const pastaUploads = path.resolve("./uploads/eventos");
-    if (!fs.existsSync(pastaUploads)) {
-        fs.mkdirSync(pastaUploads, { recursive: true });
-    }
-
     const nomeSeguro = `evento-${eid}-${Date.now()}.${extensao}`;
-    const caminhoDisco = path.join(pastaUploads, nomeSeguro);
-    fs.writeFileSync(caminhoDisco, buffer);
-
-    const caminhoPublico = `/uploads/eventos/${nomeSeguro}`;
     const nomeOriginal = nomeImagem ? String(nomeImagem).trim().slice(0, 200) : nomeSeguro;
+
+    let caminhoPublico = await uploadImagemCloudinary(imagemBase64, `evento-${eid}-${Date.now()}`);
+
+    if (!caminhoPublico) {
+        const baseUploads = process.env.UPLOADS_DIR
+            ? path.resolve(process.env.UPLOADS_DIR)
+            : path.resolve("./uploads");
+
+        if (process.env.NODE_ENV === "production" && !process.env.UPLOADS_DIR) {
+            console.warn("[SEAC] Aviso: CLOUDINARY_* e UPLOADS_DIR não configurados em produção; imagens locais podem ser perdidas ao reiniciar o container.");
+        }
+
+        const pastaUploads = path.join(baseUploads, "eventos");
+        if (!fs.existsSync(pastaUploads)) {
+            fs.mkdirSync(pastaUploads, { recursive: true });
+        }
+
+        const caminhoDisco = path.join(pastaUploads, nomeSeguro);
+        fs.writeFileSync(caminhoDisco, buffer);
+        caminhoPublico = `/uploads/eventos/${nomeSeguro}`;
+    }
 
     const insertRes = await executar(
         `INSERT INTO EventoImagem (nomeImagem, caminho, eventoId) VALUES (?, ?, ?)`,

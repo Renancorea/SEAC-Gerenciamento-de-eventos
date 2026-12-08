@@ -44,6 +44,29 @@ a {
   object-fit: contain;
 }
 
+.topo-acoes {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.btn-voltar-topo {
+  border: 1px solid #497542;
+  color: #d6e5b8;
+  border-radius: 20px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .15s, color .15s, border-color .15s;
+}
+
+.btn-voltar-topo:hover {
+  background: rgba(120, 184, 42, .16);
+  border-color: var(--lima);
+  color: #fff;
+}
+
 .usuario-topo {
   display: flex;
   align-items: center;

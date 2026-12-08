@@ -94,7 +94,11 @@ app.get("/", (requisicao, resposta) => {
     resposta.redirect("/inicio/");
 });
 
-app.use("/uploads", express.static(path.join(__dirname, "../uploads")));
+const pastaUploads = process.env.UPLOADS_DIR
+    ? path.resolve(process.env.UPLOADS_DIR)
+    : path.join(__dirname, "../uploads");
+
+app.use("/uploads", express.static(pastaUploads));
 app.use("/certificados", express.static(path.join(__dirname, "../certificados")));
 app.use("/relatorios", express.static(path.join(__dirname, "../relatorios")));
 app.use(express.static(path.join(__dirname, "../pages")));

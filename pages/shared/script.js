@@ -100,6 +100,22 @@
         const btnCertificado = $("btnCertificado");
         if (!btn || !estado) return;
 
+        const ehProprioEvento = Boolean(
+            eventoAtual && Number(eventoAtual.idOrganizador) === Number(usuario.usuarioId)
+        );
+
+        if (ehProprioEvento) {
+            btn.textContent = "Seu evento";
+            btn.disabled = true;
+            btn.style.background = "";
+            btn.classList.add("botao-seu-evento");
+            estado.textContent = "Você é o organizador deste evento.";
+            if (btnCertificado) btnCertificado.style.display = "none";
+            return;
+        }
+
+        btn.classList.remove("botao-seu-evento");
+
         if (statusInscricao.inscrito) {
             btn.textContent = "Inscrito";
             btn.disabled = true;
@@ -131,6 +147,7 @@
 
         $("inscrever")?.addEventListener("click", async () => {
             if (statusInscricao.inscrito) return;
+            if (eventoAtual && Number(eventoAtual.idOrganizador) === Number(usuario.usuarioId)) return;
             try {
                 await SEACApi.apiRequest("/inscricoes", {
                     method: "POST",
