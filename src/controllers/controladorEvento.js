@@ -8,6 +8,7 @@ import {
     listarEventos,
     listarEventosPorOrganizador,
     salvarImagemEvento,
+    removerImagemEvento,
     listarImagensEvento
 } from "../services/servicoEvento.js";
 import { exigirAutenticacao } from "../services/servicoAutenticacao.js";
@@ -178,6 +179,25 @@ export async function UploadImagemEvento(requisicao, resposta) {
             mensagem: "Imagem enviada com sucesso",
             imagem
         });
+    } catch (erro) {
+        const status = erro.status || (erro.message.includes("não autorizado") ? 403 : (erro.message.includes("não encontrado") ? 404 : 400));
+        return resposta.status(status).json({
+            mensagem: erro.message
+        });
+    }
+}
+
+export async function DeletarImagemEvento(requisicao, resposta) {
+    try {
+        const usuario = await exigirAutenticacao(requisicao, { organizador: true });
+        const idEvento = Number(requisicao.params.id);
+        const resultado = await removerImagemEvento(
+            idEvento,
+            usuario.usuarioId,
+            Boolean(usuario.adm)
+        );
+
+        return resposta.status(200).json(resultado);
     } catch (erro) {
         const status = erro.status || (erro.message.includes("não autorizado") ? 403 : (erro.message.includes("não encontrado") ? 404 : 400));
         return resposta.status(status).json({

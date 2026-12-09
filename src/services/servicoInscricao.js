@@ -135,7 +135,7 @@ export async function listarInscritos(idEvento, usuarioOrganizador = null) {
 
     const inscritos = await executar(
         `SELECT i.inscricaoId, i.usuarioId, i.eventoId, i.presente, i.dataInscricao,
-                u.nome, u.matricula, u.siape, u.email
+                u.nome, u.matricula, u.siape, u.email, u.tipo
          FROM Inscricao i
          INNER JOIN Usuario u ON i.usuarioId = u.usuarioId
          WHERE i.eventoId = ?`,

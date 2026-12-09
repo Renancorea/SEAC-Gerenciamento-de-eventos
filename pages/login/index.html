@@ -85,19 +85,21 @@
 
 
        
-                <label id="labelIdentificacao">
+                <label id="labelIdentificacao" for="identificacao">
                     Matrícula
                 </label>
 
                 <input
                     type="text"
                     id="identificacao"
+                    maxlength="50"
                     placeholder="Digite sua matrícula"
                 >
+                <small id="dicaIdentificacaoLogin" class="dica-campo"></small>
 
 
            
-                <label>
+                <label for="senha">
                     Senha
                 </label>
 
@@ -106,6 +108,7 @@
                     <input
                         type="password"
                         id="senha"
+                        maxlength="128"
                         autocomplete="current-password"
                         placeholder="Digite sua senha"
                     >

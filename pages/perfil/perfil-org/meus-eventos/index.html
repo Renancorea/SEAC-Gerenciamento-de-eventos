@@ -38,10 +38,10 @@
 </main>
 
 <div class="modal" id="modalEdicao" aria-hidden="true">
-  <form class="modal-conteudo" id="formEdicao">
+  <form class="modal-conteudo modal-edicao-largo" id="formEdicao" novalidate>
     <button class="fechar" type="button" id="fecharModalEdicao" aria-label="Fechar">×</button>
     <h2>Editar evento</h2>
-    <label>Nome do evento<input id="editarNome" required maxlength="120"></label>
+    <label>Nome do evento<input id="editarNome" required maxlength="100"></label>
     <div class="modal-duas">
       <label>Tipo
         <select id="editarTipo" required>
@@ -50,17 +50,62 @@
           <option value="cultural">Cultural</option>
         </select>
       </label>
-      <label>Local<input id="editarLocal" required></label>
+      <label>Local<input id="editarLocal" required maxlength="100"></label>
     </div>
     <div class="modal-duas">
       <label>Data<input id="editarData" type="date" required></label>
       <label>Horário<input id="editarHorario" type="time" required></label>
     </div>
     <div class="modal-duas">
-      <label>Número de vagas<input id="editarAssentos" type="number" min="1" step="1" required></label>
-      <label>Carga horária (h)<input id="editarCargaHoraria" type="number" min="1" step="1" required></label>
+      <label>Número de vagas<input id="editarAssentos" type="number" min="1" max="100000" step="1" required></label>
+      <label>Carga horária (h)<input id="editarCargaHoraria" type="number" min="1" max="99.99" step="0.01" required></label>
     </div>
-    <label>Descrição<textarea id="editarDescricao" rows="3" required></textarea></label>
+    <label>Descrição<textarea id="editarDescricao" rows="3" maxlength="5000" required></textarea></label>
+
+    <div class="modal-bloco">
+      <span class="modal-bloco-titulo">Atividades</span>
+      <div class="campo-atividades-modal">
+        <div class="linha-atividade-modal">
+          <input id="editarAtividadeNome" type="text" maxlength="92" placeholder="Nome da atividade" aria-label="Nome da atividade">
+          <input id="editarAtividadeHorario" type="time" aria-label="Horário da atividade">
+          <button type="button" id="btnEditarAdicionarAtividade" class="btn-add-atividade-modal">Adicionar atividade</button>
+        </div>
+        <small id="dicaEditarAtividades" class="dica-atividades-modal">Informe o nome e o horário (HH:MM) para adicionar uma atividade.</small>
+        <p id="editarAtividadesVazio" class="atividades-vazio-modal">Nenhuma atividade adicionada.</p>
+        <div id="editarTabelaAtividadesBox" class="tabela-atividades-modal-box" hidden>
+          <table class="tabela-atividades-modal">
+            <thead>
+              <tr>
+                <th>ATIVIDADE</th>
+                <th>HORÁRIO</th>
+                <th>AÇÃO</th>
+              </tr>
+            </thead>
+            <tbody id="editarCorpoAtividades"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-bloco">
+      <span class="modal-bloco-titulo">Imagem de apresentação</span>
+      <div class="campo-imagem-modal">
+        <div class="preview-imagem-modal" id="editarPreviewImagemBox">
+          <img id="editarPreviewImagem" src="../../../assets/fundoFloresta.png" alt="Prévia da imagem do evento">
+        </div>
+        <div class="info-imagem-modal">
+          <strong id="editarStatusImagemTexto">Nenhuma imagem cadastrada</strong>
+          <span id="editarNomeArquivoImagem">PNG, JPG, JPEG ou WEBP · máx. 3 MB</span>
+        </div>
+        <div class="acoes-imagem-modal">
+          <input id="editarImagemEvento" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+          <button type="button" id="btnEditarSelecionarImagem" class="btn-img-modal">Selecionar imagem</button>
+          <button type="button" id="btnEditarDesfazerImagem" class="btn-img-modal" hidden>Desfazer</button>
+          <button type="button" id="btnEditarRemoverImagem" class="btn-img-modal remover" hidden>Remover</button>
+        </div>
+      </div>
+    </div>
+
     <p class="modal-erro" id="erroEdicao" role="status"></p>
     <div class="modal-botoes">
       <button type="button" class="botao-cancelar" id="cancelarEdicao">Cancelar</button>

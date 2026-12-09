@@ -114,10 +114,10 @@
         <div class="linha-rodape"></div>
     </footer>
     <div class="modal" id="modalEdicao" aria-hidden="true">
-        <form class="modal-conteudo" id="formEdicao"><button class="fechar" type="button" id="fecharModal"
+        <form class="modal-conteudo modal-edicao-largo" id="formEdicao" novalidate><button class="fechar" type="button" id="fecharModal"
                 aria-label="Fechar">×</button>
             <h2>Editar evento</h2>
-            <label>Nome do evento<input id="editarNome" required></label>
+            <label>Nome do evento<input id="editarNome" maxlength="100" required></label>
             <label>Tipo
                 <select id="editarTipo" required>
                     <option value="cientifico">Científico</option>
@@ -125,14 +125,63 @@
                     <option value="cultural">Cultural</option>
                 </select>
             </label>
-            <label>Data<input id="editarData" type="date" required></label>
-            <label>Horário<input id="editarHorario" type="time" required></label>
-            <label>Local<input id="editarLocal" required></label>
-            <label>Número de vagas<input id="editarAssentos" type="number" min="1" step="1" required></label>
-            <label>Carga horária (h)<input id="editarCargaHoraria" type="number" min="1" step="1" required></label>
-            <label>Descrição<textarea id="editarDescricao" required></textarea></label>
+            <div class="modal-duas">
+                <label>Data<input id="editarData" type="date" required></label>
+                <label>Horário<input id="editarHorario" type="time" required></label>
+            </div>
+            <label>Local<input id="editarLocal" maxlength="100" required></label>
+            <div class="modal-duas">
+                <label>Número de vagas<input id="editarAssentos" type="number" min="1" max="100000" step="1" required></label>
+                <label>Carga horária (h)<input id="editarCargaHoraria" type="number" min="1" max="99.99" step="0.01" required></label>
+            </div>
+            <label>Descrição<textarea id="editarDescricao" maxlength="5000" required></textarea></label>
+            <div class="modal-bloco">
+                <span class="modal-bloco-titulo">Atividades</span>
+                <div class="campo-atividades-modal">
+                    <div class="linha-atividade-modal">
+                        <input id="editarAtividadeNome" type="text" maxlength="92" placeholder="Nome da atividade" aria-label="Nome da atividade">
+                        <input id="editarAtividadeHorario" type="time" aria-label="Horário da atividade">
+                        <button type="button" id="btnEditarAdicionarAtividade" class="btn-add-atividade-modal">Adicionar atividade</button>
+                    </div>
+                    <small id="dicaEditarAtividades" class="dica-atividades-modal">Informe o nome e o horário (HH:MM) para adicionar uma atividade.</small>
+                    <p id="editarAtividadesVazio" class="atividades-vazio-modal">Nenhuma atividade adicionada.</p>
+                    <div id="editarTabelaAtividadesBox" class="tabela-atividades-modal-box" hidden>
+                        <table class="tabela-atividades-modal">
+                            <thead>
+                                <tr>
+                                    <th>ATIVIDADE</th>
+                                    <th>HORÁRIO</th>
+                                    <th>AÇÃO</th>
+                                </tr>
+                            </thead>
+                            <tbody id="editarCorpoAtividades"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-bloco">
+                <span class="modal-bloco-titulo">Imagem de apresentação</span>
+                <div class="campo-imagem-modal">
+                    <div class="preview-imagem-modal" id="editarPreviewImagemBox">
+                        <img id="editarPreviewImagem" src="../assets/fundoFloresta.png" alt="Prévia da imagem do evento">
+                    </div>
+                    <div class="info-imagem-modal">
+                        <strong id="editarStatusImagemTexto">Nenhuma imagem cadastrada</strong>
+                        <span id="editarNomeArquivoImagem">PNG, JPG, JPEG ou WEBP · máx. 3 MB</span>
+                    </div>
+                    <div class="acoes-imagem-modal">
+                        <input id="editarImagemEvento" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+                        <button type="button" id="btnEditarSelecionarImagem" class="btn-img-modal">Selecionar imagem</button>
+                        <button type="button" id="btnEditarDesfazerImagem" class="btn-img-modal" hidden>Desfazer</button>
+                        <button type="button" id="btnEditarRemoverImagem" class="btn-img-modal remover" hidden>Remover</button>
+                    </div>
+                </div>
+            </div>
             <p class="erro-edicao" id="erroEdicao" role="status"></p>
-            <button class="botao" type="submit">Salvar alterações</button>
+            <div class="modal-botoes">
+                <button class="botao botao-sec" type="button" id="cancelarEdicao">Cancelar</button>
+                <button class="botao" type="submit" id="salvarEdicao">Salvar alterações</button>
+            </div>
         </form>
     </div>
     <div class="modal" id="modalInscritos" aria-hidden="true">

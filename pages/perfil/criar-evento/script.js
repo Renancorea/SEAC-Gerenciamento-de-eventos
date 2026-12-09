@@ -110,23 +110,164 @@
     return Math.max(1, Math.ceil(diffMin / 60));
   }
 
+  const nomeEventoInput = document.getElementById("nome");
+  const localInput = document.getElementById("local");
+  const atividadeNomeInput = document.getElementById("atividadeNome");
+  const atividadeHorarioInput = document.getElementById("atividadeHorario");
+  const btnAdicionarAtividade = document.getElementById("btnAdicionarAtividade");
+  const atividadesVazio = document.getElementById("atividadesVazio");
+  const tabelaAtividadesBox = document.getElementById("tabelaAtividadesBox");
+  const corpoAtividades = document.getElementById("corpoAtividades");
+  const descricaoInput = document.getElementById("descricao");
+  const vagasInput = document.getElementById("vagas");
+  const dicaNomeEvento = document.getElementById("dicaNomeEvento");
+  const dicaLocalEvento = document.getElementById("dicaLocalEvento");
+  const dicaAtividadesEvento = document.getElementById("dicaAtividadesEvento");
+  const dicaDescricaoEvento = document.getElementById("dicaDescricaoEvento");
+
+  const DICA_ATIVIDADES_PADRAO = 'Informe o nome e o horário (HH:MM) e clique em "Adicionar atividade".';
+  const atividadesLista = [];
+
+  function atualizarDicaAtividade(texto, erro = false) {
+    if (!dicaAtividadesEvento) return;
+    dicaAtividadesEvento.textContent = texto || DICA_ATIVIDADES_PADRAO;
+    dicaAtividadesEvento.classList.toggle("erro", Boolean(erro));
+  }
+
+  function renderizarAtividades() {
+    if (!corpoAtividades || !tabelaAtividadesBox || !atividadesVazio) return;
+    corpoAtividades.replaceChildren();
+
+    const vazia = atividadesLista.length === 0;
+    tabelaAtividadesBox.hidden = vazia;
+    atividadesVazio.hidden = !vazia;
+
+    if (vazia) return;
+
+    atividadesLista.forEach((atividade, idx) => {
+      const tr = document.createElement("tr");
+
+      const tdNome = document.createElement("td");
+      tdNome.textContent = atividade.nome;
+
+      const tdHorario = document.createElement("td");
+      tdHorario.textContent = atividade.horario;
+
+      const tdAcao = document.createElement("td");
+      const btnRemover = document.createElement("button");
+      btnRemover.type = "button";
+      btnRemover.className = "btn-remover-atividade";
+      btnRemover.textContent = "X";
+      btnRemover.title = `Remover atividade ${atividade.nome}`;
+      btnRemover.setAttribute("aria-label", `Remover atividade ${atividade.nome}`);
+      btnRemover.addEventListener("click", () => {
+        atividadesLista.splice(idx, 1);
+        renderizarAtividades();
+      });
+
+      tdAcao.append(btnRemover);
+      tr.append(tdNome, tdHorario, tdAcao);
+      corpoAtividades.append(tr);
+    });
+  }
+
+  function adicionarAtividade() {
+    const nomeAtiv = String(atividadeNomeInput?.value || "").trim();
+    const horarioAtiv = String(atividadeHorarioInput?.value || "").trim();
+
+    atividadeNomeInput?.classList.remove("campo-invalido");
+    atividadeHorarioInput?.classList.remove("campo-invalido");
+    atualizarDicaAtividade(DICA_ATIVIDADES_PADRAO, false);
+
+    if (!nomeAtiv) {
+      atividadeNomeInput?.classList.add("campo-invalido");
+      atualizarDicaAtividade("Informe o nome da atividade.", true);
+      atividadeNomeInput?.focus();
+      return;
+    }
+
+    if (nomeAtiv.length > 92) {
+      atividadeNomeInput?.classList.add("campo-invalido");
+      atualizarDicaAtividade("O nome da atividade deve ter no máximo 92 caracteres.", true);
+      atividadeNomeInput?.focus();
+      return;
+    }
+
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(horarioAtiv)) {
+      atividadeHorarioInput?.classList.add("campo-invalido");
+      atualizarDicaAtividade("Informe um horário válido no formato HH:MM.", true);
+      atividadeHorarioInput?.focus();
+      return;
+    }
+
+    atividadesLista.push({ nome: nomeAtiv, horario: horarioAtiv });
+    if (atividadeNomeInput) atividadeNomeInput.value = "";
+    if (atividadeHorarioInput) atividadeHorarioInput.value = "";
+    renderizarAtividades();
+    atividadeNomeInput?.focus();
+  }
+
+  btnAdicionarAtividade?.addEventListener("click", adicionarAtividade);
+  [atividadeNomeInput, atividadeHorarioInput].forEach((campo) => {
+    campo?.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        adicionarAtividade();
+      }
+    });
+    campo?.addEventListener("input", () => {
+      campo.classList.remove("campo-invalido");
+      if (dicaAtividadesEvento?.classList.contains("erro")) {
+        atualizarDicaAtividade(DICA_ATIVIDADES_PADRAO, false);
+      }
+    });
+  });
+  renderizarAtividades();
+
+  function atualizarContador(input, dica, max) {
+    if (!input || !dica) return;
+    const len = input.value.length;
+    const excedeu = len > max;
+    dica.textContent = `${len}/${max} caracteres`;
+    dica.classList.toggle("erro", excedeu);
+    input.classList.toggle("campo-invalido", excedeu);
+  }
+
+  nomeEventoInput?.addEventListener("input", () => atualizarContador(nomeEventoInput, dicaNomeEvento, 100));
+  localInput?.addEventListener("input", () => atualizarContador(localInput, dicaLocalEvento, 100));
+  descricaoInput?.addEventListener("input", () => atualizarContador(descricaoInput, dicaDescricaoEvento, 5000));
+  vagasInput?.addEventListener("input", () => vagasInput.classList.remove("campo-invalido"));
+
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     mensagem.classList.remove("sucesso");
     mensagem.textContent = "";
 
-    const nomeEvento = document.getElementById("nome").value.trim();
+    const nomeEvento = nomeEventoInput.value.trim();
     const tipo = document.getElementById("tipo").value;
-    const local = document.getElementById("local").value.trim();
-    const atividadesTexto = document.getElementById("atividades").value.trim();
+    const local = localInput.value.trim();
     const data = document.getElementById("data").value;
     const inicio = document.getElementById("inicio").value;
     const termino = document.getElementById("termino").value;
-    const descricao = document.getElementById("descricao").value.trim();
-    const vagas = Number(document.getElementById("vagas").value);
+    const descricao = descricaoInput.value.trim();
+    const vagas = Number(vagasInput.value);
 
     if (!nomeEvento || !tipo || !local || !data || !inicio || !termino || !descricao) {
       mensagem.textContent = "Preencha todos os campos obrigatórios.";
+      return;
+    }
+
+    if (nomeEvento.length > 100) {
+      nomeEventoInput.classList.add("campo-invalido");
+      mensagem.textContent = "O nome do evento deve ter no máximo 100 caracteres.";
+      nomeEventoInput.focus();
+      return;
+    }
+
+    if (local.length > 100) {
+      localInput.classList.add("campo-invalido");
+      mensagem.textContent = "O local do evento deve ter no máximo 100 caracteres.";
+      localInput.focus();
       return;
     }
 
@@ -135,12 +276,25 @@
       return;
     }
 
-    if (!Number.isInteger(vagas) || vagas < 1) {
-      mensagem.textContent = "Informe uma quantidade válida de vagas.";
+    if (descricao.length > 5000) {
+      descricaoInput.classList.add("campo-invalido");
+      mensagem.textContent = "A descrição do evento deve ter no máximo 5000 caracteres.";
+      descricaoInput.focus();
+      return;
+    }
+
+    if (!Number.isInteger(vagas) || vagas < 1 || vagas > 100000) {
+      vagasInput.classList.add("campo-invalido");
+      mensagem.textContent = "Informe uma quantidade de vagas inteira entre 1 e 100000.";
+      vagasInput.focus();
       return;
     }
 
     const cargaHoraria = calcularCargaHoraria(inicio, termino);
+    if (cargaHoraria <= 0 || cargaHoraria > 99.99) {
+      mensagem.textContent = "A carga horária deve ser maior que zero e no máximo 99.99 horas.";
+      return;
+    }
 
     btnCriar.disabled = true;
     btnCriar.textContent = "Salvando...";
@@ -161,17 +315,16 @@
       });
 
       const eventoId = res.evento?.eventoId;
-      const listaAtividades = atividadesTexto
-        .split(",")
-        .map((x) => x.trim())
-        .filter(Boolean);
 
-      if (eventoId && listaAtividades.length > 0) {
+      if (eventoId && atividadesLista.length > 0) {
         await Promise.all(
-          listaAtividades.map((nomeAcao) =>
+          atividadesLista.map((atividade) =>
             SEACApi.apiRequest("/acoes", {
               method: "POST",
-              body: JSON.stringify({ nome: nomeAcao, eventoId })
+              body: JSON.stringify({
+                nome: `${atividade.nome} — ${atividade.horario}`,
+                eventoId
+              })
             })
           )
         );

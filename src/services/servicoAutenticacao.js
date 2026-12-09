@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import bcrypt from "bcryptjs";
 import { executar } from "../db/conexao.js";
+import { LIMITES, validarMatricula, validarSiape } from "../utils/validacao.js";
 
 // Segredo de assinatura de sessão (em produção, configure SESSION_SECRET no ambiente)
 const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
@@ -71,21 +72,31 @@ export async function login(dados) {
         throw new Error("Tipo de usuário inválido. Informe 0 para Organizador ou 1 para Participante.");
     }
 
+    if (typeof senha !== "string" || senha.length === 0) {
+        throw new Error("Identificador (matrícula ou SIAPE), senha e tipo devem ser preenchidos.");
+    }
+
+    if (senha.length > LIMITES.USUARIO_SENHA_MAX) {
+        throw new Error(`A senha deve ter no máximo ${LIMITES.USUARIO_SENHA_MAX} caracteres.`);
+    }
+
     let resultado;
 
     if (tipoNumerico === 0) {
-        // Organizador busca exclusivamente por SIAPE
+        // Organizador busca exclusivamente por SIAPE (exatamente 8 dígitos numéricos, preservando zeros à esquerda)
+        const siapeValidado = validarSiape(identificador);
         resultado = await executar(
             `SELECT * FROM Usuario
              WHERE siape = ? AND tipo = 0`,
-            [String(identificador).trim()]
+            [siapeValidado]
         );
     } else {
         // Participante busca exclusivamente por matrícula
+        const matriculaValidada = validarMatricula(identificador);
         resultado = await executar(
             `SELECT * FROM Usuario
              WHERE matricula = ? AND tipo = 1`,
-            [String(identificador).trim()]
+            [matriculaValidada]
         );
     }
 

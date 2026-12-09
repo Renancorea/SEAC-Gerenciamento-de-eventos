@@ -256,6 +256,18 @@ function executarSqlEmMemoria(sql, valores = []) {
         return { affectedRows: 0 };
     }
 
+    if (/DELETE FROM EventoImagem WHERE eventoId = \?/i.test(normalSql)) {
+        const eid = Number(valores[0]);
+        let removidas = 0;
+        for (let i = eventoImagens.length - 1; i >= 0; i--) {
+            if (eventoImagens[i].eventoId === eid) {
+                eventoImagens.splice(i, 1);
+                removidas++;
+            }
+        }
+        return { affectedRows: removidas };
+    }
+
     // EVENTO
     if (/SELECT .* FROM Evento WHERE eventoId = \?/i.test(normalSql)) {
         const val = Number(valores[0]);
@@ -460,7 +472,8 @@ function executarSqlEmMemoria(sql, valores = []) {
                     nome: u?.nome || "",
                     matricula: u?.matricula || null,
                     siape: u?.siape || null,
-                    email: u?.email || ""
+                    email: u?.email || "",
+                    tipo: u?.tipo ?? null
                 };
             });
     }
@@ -480,7 +493,8 @@ function executarSqlEmMemoria(sql, valores = []) {
                     nome: u?.nome || "",
                     matricula: u?.matricula || null,
                     siape: u?.siape || null,
-                    email: u?.email || ""
+                    email: u?.email || "",
+                    tipo: u?.tipo ?? null
                 };
             });
     }

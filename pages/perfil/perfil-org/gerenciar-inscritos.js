@@ -20,8 +20,9 @@
     $("linkPainelAdm").hidden = false;
   }
 
-  const seletor = $("seletorEvento");
+    const seletor = $("seletorEvento");
   const corpo = $("corpoInscritos");
+  const tabelaScroll = $("tabelaScroll");
   const texto = (valor) => (valor === undefined || valor === null || valor === "" ? "—" : String(valor));
 
   let eventosDisponiveis = [];
@@ -32,6 +33,7 @@
 
     const evento = eventosDisponiveis.find((e) => Number(e.eventoId) === Number(eventoId));
     if (!evento) {
+      if (tabelaScroll) tabelaScroll.hidden = true;
       $("semInscritos").hidden = false;
       $("semInscritos").textContent = eventosDisponiveis.length
         ? "Selecione um evento para visualizar os inscritos."
@@ -42,6 +44,7 @@
       return;
     }
 
+    if (tabelaScroll) tabelaScroll.hidden = true;
     $("semInscritos").hidden = false;
     $("semInscritos").textContent = "Carregando inscritos...";
 
@@ -54,6 +57,7 @@
       $("totalVagas").textContent = texto(dados.totalAssentos ?? evento.assentos);
       $("totalPresencas").textContent = String(presentes);
 
+      if (tabelaScroll) tabelaScroll.hidden = lista.length === 0;
       $("semInscritos").hidden = lista.length > 0;
       $("semInscritos").textContent = "Ainda não há participantes inscritos neste evento.";
 
@@ -64,14 +68,17 @@
         tdNome.textContent = texto(inscricao.nome);
 
         const tdId = document.createElement("td");
-        tdId.textContent = texto(inscricao.matricula || inscricao.siape);
+        const identificacao = Number(inscricao.tipo) === 0
+          ? (inscricao.siape || inscricao.matricula)
+          : (inscricao.matricula || inscricao.siape);
+        tdId.textContent = texto(identificacao);
 
         const tdEmail = document.createElement("td");
         if (inscricao.email) {
           const link = document.createElement("a");
+          link.className = "link-email";
           link.href = `mailto:${inscricao.email}`;
           link.textContent = inscricao.email;
-          link.style.textDecoration = "underline";
           tdEmail.append(link);
         } else {
           tdEmail.textContent = "—";
@@ -109,6 +116,7 @@
         corpo.append(tr);
       });
     } catch (erro) {
+      if (tabelaScroll) tabelaScroll.hidden = true;
       $("semInscritos").hidden = false;
       $("semInscritos").textContent = erro.message || "Não foi possível carregar os inscritos.";
     }

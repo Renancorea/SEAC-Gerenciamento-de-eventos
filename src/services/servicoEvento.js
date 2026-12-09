@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { executar } from "../db/conexao.js";
+import { LIMITES } from "../utils/validacao.js";
 
 async function enriquecerEventos(listaEventos) {
     if (!listaEventos || listaEventos.length === 0) return [];
@@ -56,20 +57,42 @@ export async function cadastrarEvento(dados) {
         cargaHoraria
     } = dados;
 
-    if (!nome || !local || !data || !horario || assentos == null || !idOrganizador) {
+    if (!nome || String(nome).trim() === "" || !local || String(local).trim() === "" || !data || !horario || assentos == null || !idOrganizador) {
         throw new Error("Todos os campos obrigatórios (nome, local, data, horário, assentos, organizador) devem ser preenchidos.");
     }
 
+    const nomeLimpo = String(nome).trim();
+    const localLimpo = String(local).trim();
+    const descricaoLimpa = descricao ? String(descricao).trim() : null;
+    const tipoLimpo = tipo ? String(tipo).trim() : null;
+    const categoriaLimpa = categoria ? String(categoria).trim() : null;
+
+    if (nomeLimpo.length > LIMITES.EVENTO_NOME_MAX) {
+        throw new Error(`O nome do evento deve ter no máximo ${LIMITES.EVENTO_NOME_MAX} caracteres.`);
+    }
+    if (localLimpo.length > LIMITES.EVENTO_LOCAL_MAX) {
+        throw new Error(`O local do evento deve ter no máximo ${LIMITES.EVENTO_LOCAL_MAX} caracteres.`);
+    }
+    if (descricaoLimpa && descricaoLimpa.length > LIMITES.EVENTO_DESCRICAO_MAX) {
+        throw new Error(`A descrição do evento deve ter no máximo ${LIMITES.EVENTO_DESCRICAO_MAX} caracteres.`);
+    }
+    if (tipoLimpo && tipoLimpo.length > LIMITES.EVENTO_TIPO_MAX) {
+        throw new Error(`O tipo do evento deve ter no máximo ${LIMITES.EVENTO_TIPO_MAX} caracteres.`);
+    }
+    if (categoriaLimpa && categoriaLimpa.length > LIMITES.EVENTO_CATEGORIA_MAX) {
+        throw new Error(`A categoria do evento deve ter no máximo ${LIMITES.EVENTO_CATEGORIA_MAX} caracteres.`);
+    }
+
     const assentosNum = Number(assentos);
-    if (!Number.isInteger(assentosNum) || assentosNum <= 0) {
-        throw new Error("A quantidade de assentos deve ser um número natural maior que zero.");
+    if (!Number.isInteger(assentosNum) || assentosNum < LIMITES.EVENTO_ASSENTOS_MIN || assentosNum > LIMITES.EVENTO_ASSENTOS_MAX) {
+        throw new Error(`A quantidade de assentos deve ser um número inteiro entre ${LIMITES.EVENTO_ASSENTOS_MIN} e ${LIMITES.EVENTO_ASSENTOS_MAX}.`);
     }
 
     let cargaNum = 0;
     if (cargaHoraria != null && cargaHoraria !== "") {
         cargaNum = Number(cargaHoraria);
-        if (isNaN(cargaNum) || cargaNum <= 0) {
-            throw new Error("A carga horária deve ser um valor numérico positivo.");
+        if (isNaN(cargaNum) || cargaNum <= 0 || cargaNum > LIMITES.EVENTO_CARGA_HORARIA_MAX) {
+            throw new Error(`A carga horária deve ser maior que zero e no máximo ${LIMITES.EVENTO_CARGA_HORARIA_MAX} horas.`);
         }
     }
 
@@ -92,14 +115,14 @@ export async function cadastrarEvento(dados) {
         (nome, local, data, horario, descricao, tipo, assentos, categoria, idOrganizador, cargaHoraria)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         [
-            nome.trim(),
-            local.trim(),
+            nomeLimpo,
+            localLimpo,
             data,
             horario,
-            descricao ? String(descricao).trim() : null,
-            tipo || null,
+            descricaoLimpa,
+            tipoLimpo,
             assentosNum,
-            categoria ? String(categoria).trim() : null,
+            categoriaLimpa,
             Number(idOrganizador),
             cargaNum
         ]
@@ -107,14 +130,14 @@ export async function cadastrarEvento(dados) {
 
     return {
         eventoId: resultadoInsert.insertId,
-        nome: nome.trim(),
-        local: local.trim(),
+        nome: nomeLimpo,
+        local: localLimpo,
         data,
         horario,
-        descricao: descricao ? String(descricao).trim() : null,
-        tipo: tipo || null,
+        descricao: descricaoLimpa,
+        tipo: tipoLimpo,
         assentos: assentosNum,
-        categoria: categoria ? String(categoria).trim() : null,
+        categoria: categoriaLimpa,
         idOrganizador: Number(idOrganizador),
         organizadorNome: organizador.nome,
         cargaHoraria: cargaNum,
@@ -185,6 +208,34 @@ export async function listarDetalhesEvento(idEvento) {
     };
 }
 
+function removerArquivosLocaisEvento(imagens = []) {
+    if (!Array.isArray(imagens) || imagens.length === 0) return;
+
+    const baseUploads = process.env.UPLOADS_DIR
+        ? path.resolve(process.env.UPLOADS_DIR)
+        : path.resolve("./uploads");
+    const pastaEventos = path.join(baseUploads, "eventos");
+
+    for (const img of imagens) {
+        const caminho = String(img?.caminho || "").trim();
+        if (!caminho.startsWith("/uploads/eventos/")) continue;
+
+        const nomeArquivo = path.basename(caminho);
+        if (!nomeArquivo || nomeArquivo === "." || nomeArquivo === "..") continue;
+
+        const caminhoAbsoluto = path.join(pastaEventos, nomeArquivo);
+        if (!caminhoAbsoluto.startsWith(pastaEventos + path.sep)) continue;
+
+        try {
+            if (fs.existsSync(caminhoAbsoluto)) {
+                fs.unlinkSync(caminhoAbsoluto);
+            }
+        } catch (erro) {
+            console.warn(`[SEAC] Não foi possível remover arquivo antigo (${nomeArquivo}):`, erro.message);
+        }
+    }
+}
+
 export async function deletarEvento(idEvento, idOrganizador, isAdmin = false) {
     if (!idEvento || !idOrganizador) {
         throw new Error("Identificador do evento e do organizador são obrigatórios.");
@@ -214,6 +265,11 @@ export async function deletarEvento(idEvento, idOrganizador, isAdmin = false) {
         throw new Error("Não é possível excluir este evento pois já existem certificados emitidos para ele.");
     }
 
+    const imagensEvento = await executar(
+        `SELECT * FROM EventoImagem WHERE eventoId = ?`,
+        [Number(idEvento)]
+    );
+
     if (isAdmin) {
         await executar(
             `DELETE FROM Evento WHERE eventoId = ?`,
@@ -225,6 +281,8 @@ export async function deletarEvento(idEvento, idOrganizador, isAdmin = false) {
             [Number(idEvento), Number(idOrganizador)]
         );
     }
+
+    removerArquivosLocaisEvento(imagensEvento);
 
     return { mensagem: "Evento excluído com sucesso." };
 }
@@ -253,19 +311,36 @@ export async function editarEvento(idEvento, idOrganizador, dados, isAdmin = fal
     const local = dados.local !== undefined ? String(dados.local).trim() : evento.local;
     const data = dados.data !== undefined ? dados.data : evento.data;
     const horario = dados.horario !== undefined ? dados.horario : evento.horario;
-    const descricao = dados.descricao !== undefined ? dados.descricao : evento.descricao;
-    const tipo = dados.tipo !== undefined ? dados.tipo : evento.tipo;
-    const categoria = dados.categoria !== undefined ? dados.categoria : evento.categoria;
+    const descricao = dados.descricao !== undefined
+        ? (dados.descricao === null ? null : String(dados.descricao).trim())
+        : evento.descricao;
+    const tipo = dados.tipo !== undefined ? (dados.tipo ? String(dados.tipo).trim() : null) : evento.tipo;
+    const categoria = dados.categoria !== undefined ? (dados.categoria ? String(dados.categoria).trim() : null) : evento.categoria;
 
     if (!nome || !local || !data || !horario) {
         throw new Error("Nome, local, data e horário são obrigatórios.");
+    }
+    if (nome.length > LIMITES.EVENTO_NOME_MAX) {
+        throw new Error(`O nome do evento deve ter no máximo ${LIMITES.EVENTO_NOME_MAX} caracteres.`);
+    }
+    if (local.length > LIMITES.EVENTO_LOCAL_MAX) {
+        throw new Error(`O local do evento deve ter no máximo ${LIMITES.EVENTO_LOCAL_MAX} caracteres.`);
+    }
+    if (descricao && descricao.length > LIMITES.EVENTO_DESCRICAO_MAX) {
+        throw new Error(`A descrição do evento deve ter no máximo ${LIMITES.EVENTO_DESCRICAO_MAX} caracteres.`);
+    }
+    if (tipo && tipo.length > LIMITES.EVENTO_TIPO_MAX) {
+        throw new Error(`O tipo do evento deve ter no máximo ${LIMITES.EVENTO_TIPO_MAX} caracteres.`);
+    }
+    if (categoria && categoria.length > LIMITES.EVENTO_CATEGORIA_MAX) {
+        throw new Error(`A categoria do evento deve ter no máximo ${LIMITES.EVENTO_CATEGORIA_MAX} caracteres.`);
     }
 
     let assentos = evento.assentos;
     if (dados.assentos !== undefined) {
         const assentosNum = Number(dados.assentos);
-        if (!Number.isInteger(assentosNum) || assentosNum <= 0) {
-            throw new Error("A quantidade de assentos deve ser um número natural maior que zero.");
+        if (!Number.isInteger(assentosNum) || assentosNum < LIMITES.EVENTO_ASSENTOS_MIN || assentosNum > LIMITES.EVENTO_ASSENTOS_MAX) {
+            throw new Error(`A quantidade de assentos deve ser um número inteiro entre ${LIMITES.EVENTO_ASSENTOS_MIN} e ${LIMITES.EVENTO_ASSENTOS_MAX}.`);
         }
         assentos = assentosNum;
     }
@@ -273,8 +348,8 @@ export async function editarEvento(idEvento, idOrganizador, dados, isAdmin = fal
     let cargaHoraria = evento.cargaHoraria;
     if (dados.cargaHoraria !== undefined && dados.cargaHoraria !== "") {
         const cargaNum = Number(dados.cargaHoraria);
-        if (isNaN(cargaNum) || cargaNum <= 0) {
-            throw new Error("A carga horária deve ser um valor numérico positivo.");
+        if (isNaN(cargaNum) || cargaNum <= 0 || cargaNum > LIMITES.EVENTO_CARGA_HORARIA_MAX) {
+            throw new Error(`A carga horária deve ser maior que zero e no máximo ${LIMITES.EVENTO_CARGA_HORARIA_MAX} horas.`);
         }
         cargaHoraria = cargaNum;
     }
@@ -456,10 +531,16 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
         throw new Error("A imagem deve ter no máximo 3 MB.");
     }
 
-    const nomeSeguro = `evento-${eid}-${Date.now()}.${extensao}`;
+    const sufixoUnico = `${Date.now()}-${crypto.randomBytes(4).toString("hex")}`;
+    const nomeSeguro = `evento-${eid}-${sufixoUnico}.${extensao}`;
     const nomeOriginal = nomeImagem ? String(nomeImagem).trim().slice(0, 200) : nomeSeguro;
 
-    let caminhoPublico = await uploadImagemCloudinary(imagemBase64, `evento-${eid}-${Date.now()}`);
+    const imagensAntigas = await executar(
+        `SELECT * FROM EventoImagem WHERE eventoId = ?`,
+        [eid]
+    );
+
+    let caminhoPublico = await uploadImagemCloudinary(imagemBase64, `evento-${eid}-${sufixoUnico}`);
 
     if (!caminhoPublico) {
         const baseUploads = process.env.UPLOADS_DIR
@@ -480,9 +561,18 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
         caminhoPublico = `/uploads/eventos/${nomeSeguro}`;
     }
 
+    await executar(
+        `DELETE FROM EventoImagem WHERE eventoId = ?`,
+        [eid]
+    );
+
     const insertRes = await executar(
         `INSERT INTO EventoImagem (nomeImagem, caminho, eventoId) VALUES (?, ?, ?)`,
         [nomeOriginal, caminhoPublico, eid]
+    );
+
+    removerArquivosLocaisEvento(
+        imagensAntigas.filter((img) => img?.caminho && img.caminho !== caminhoPublico)
     );
 
     return {
@@ -490,6 +580,43 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
         nomeImagem: nomeOriginal,
         caminho: caminhoPublico,
         eventoId: eid
+    };
+}
+
+export async function removerImagemEvento(idEvento, idOrganizador, isAdmin = false) {
+    const eid = Number(idEvento);
+    if (!eid) {
+        throw new Error("Identificador do evento não informado.");
+    }
+
+    const eventoResultado = await executar(
+        `SELECT * FROM Evento WHERE eventoId = ?`,
+        [eid]
+    );
+    if (eventoResultado.length === 0) {
+        throw new Error("Evento não encontrado.");
+    }
+
+    const evento = eventoResultado[0];
+    if (!isAdmin && Number(evento.idOrganizador) !== Number(idOrganizador)) {
+        throw new Error("Acesso não autorizado: você não é o organizador responsável por este evento.");
+    }
+
+    const imagensAntigas = await executar(
+        `SELECT * FROM EventoImagem WHERE eventoId = ?`,
+        [eid]
+    );
+
+    await executar(
+        `DELETE FROM EventoImagem WHERE eventoId = ?`,
+        [eid]
+    );
+
+    removerArquivosLocaisEvento(imagensAntigas);
+
+    return {
+        mensagem: "Imagem do evento removida com sucesso.",
+        removidas: imagensAntigas.length
     };
 }
 

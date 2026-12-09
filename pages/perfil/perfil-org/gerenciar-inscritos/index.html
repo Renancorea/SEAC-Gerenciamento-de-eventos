@@ -35,10 +35,12 @@
     <span>Nº de presenças<strong id="totalPresencas">0</strong></span>
   </div>
   <section class="cartao" id="areaInscritos">
-    <table class="tabela-inscritos">
-      <thead><tr><th>PARTICIPANTE</th><th>MATRÍCULA / SIAPE</th><th>E-MAIL</th><th>PRESENÇA</th></tr></thead>
-      <tbody id="corpoInscritos"></tbody>
-    </table>
+    <div class="tabela-scroll" id="tabelaScroll" hidden>
+      <table class="tabela-inscritos">
+        <thead><tr><th>PARTICIPANTE</th><th>MATRÍCULA / SIAPE</th><th>E-MAIL</th><th>PRESENÇA</th></tr></thead>
+        <tbody id="corpoInscritos"></tbody>
+      </table>
+    </div>
     <p class="sem-dados" id="semInscritos" hidden>Selecione um evento para visualizar os inscritos.</p>
   </section>
   <p class="aviso" id="mensagem" role="status"></p>

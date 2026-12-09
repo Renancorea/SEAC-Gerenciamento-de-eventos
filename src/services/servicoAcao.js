@@ -1,4 +1,5 @@
 import { executar } from "../db/conexao.js";
+import { LIMITES } from "../utils/validacao.js";
 
 // verfica se usuario percence a evento
 async function verificarDonoEvento(eventoId, usuario) {
@@ -21,6 +22,9 @@ export async function cadastrarAcao(dados, usuario = null) {
 
     if (!nome || String(nome).trim() === "" || !eventoId) {
         throw new Error("Nome da ação e identificador do evento são obrigatórios.");
+    }
+    if (String(nome).trim().length > LIMITES.ACAO_NOME_MAX) {
+        throw new Error(`O nome da atividade deve ter no máximo ${LIMITES.ACAO_NOME_MAX} caracteres.`);
     }
 
     const verifi = Number(eventoId);
@@ -83,6 +87,9 @@ export async function editarAcao(acaoId, dados, usuario = null) {
 
     if (!nome || String(nome).trim() === "") {
         throw new Error("O nome da ação deve ser preenchido.");
+    }
+    if (String(nome).trim().length > LIMITES.ACAO_NOME_MAX) {
+        throw new Error(`O nome da atividade deve ter no máximo ${LIMITES.ACAO_NOME_MAX} caracteres.`);
     }
 
     const acaoExistente = await buscarAcaoPorId(aid);

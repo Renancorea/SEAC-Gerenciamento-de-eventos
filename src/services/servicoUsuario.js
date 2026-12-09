@@ -1,5 +1,12 @@
 import bcrypt from "bcryptjs";
 import { executar } from "../db/conexao.js";
+import {
+    validarEmailUsuario,
+    validarMatricula,
+    validarNomeUsuario,
+    validarSenhaCadastro,
+    validarSiape
+} from "../utils/validacao.js";
 
 export async function cadastrar(dados, usuarioAutenticado = null) {
     const {
@@ -18,18 +25,13 @@ export async function cadastrar(dados, usuarioAutenticado = null) {
         throw new Error("Tipo de usuário inválido. Informe 0 para Organizador ou 1 para Participante.");
     }
 
-    if (!email || !senha || !nome || String(nome).trim() === "") {
+    if (!nome || String(nome).trim() === "" || !email || !senha) {
         throw new Error("Nome, e-mail e senha são obrigatórios.");
     }
 
-    const emailNormalizado = String(email).trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailNormalizado)) {
-        throw new Error("Informe um endereço de e-mail válido.");
-    }
-
-    if (String(senha).length < 6) {
-        throw new Error("A senha deve ter pelo menos 6 caracteres.");
-    }
+    const nomeLimpo = validarNomeUsuario(nome);
+    const emailNormalizado = validarEmailUsuario(email);
+    validarSenhaCadastro(senha);
 
     // Validação de e-mail duplicado comum a todos os usuários
     const emailResultado = await executar(
@@ -46,12 +48,8 @@ export async function cadastrar(dados, usuarioAutenticado = null) {
     let admFinal = false;
 
     if (tipoNumerico === 0) {
-        // Organizador
-        if (!siape || String(siape).trim() === "") {
-            throw new Error("SIAPE é obrigatório para organizadores.");
-        }
-
-        siapeFinal = String(siape).trim();
+        // Organizador: SIAPE tratado como string de exatamente 8 dígitos numéricos
+        siapeFinal = validarSiape(siape);
 
         const siapeResultado = await executar(
             "SELECT usuarioId FROM Usuario WHERE siape = ?",
@@ -66,11 +64,7 @@ export async function cadastrar(dados, usuarioAutenticado = null) {
         admFinal = Boolean(adm) && Boolean(usuarioAutenticado?.adm);
     } else {
         // Participante
-        if (!matricula || String(matricula).trim() === "") {
-            throw new Error("Matrícula é obrigatória para participantes.");
-        }
-
-        matriculaFinal = String(matricula).trim();
+        matriculaFinal = validarMatricula(matricula);
 
         const matriculaResultado = await executar(
             "SELECT usuarioId FROM Usuario WHERE matricula = ?",
@@ -91,7 +85,7 @@ export async function cadastrar(dados, usuarioAutenticado = null) {
         `INSERT INTO Usuario
         (nome, matricula, email, tipo, siape, senha, adm)
         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [String(nome).trim(), matriculaFinal, emailNormalizado, tipoNumerico, siapeFinal, senhaHash, admFinal ? 1 : 0]
+        [nomeLimpo, matriculaFinal, emailNormalizado, tipoNumerico, siapeFinal, senhaHash, admFinal ? 1 : 0]
     );
 
     return {
