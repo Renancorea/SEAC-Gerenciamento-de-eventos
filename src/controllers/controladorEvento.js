@@ -9,7 +9,8 @@ import {
     listarEventosPorOrganizador,
     salvarImagemEvento,
     removerImagemEvento,
-    listarImagensEvento
+    listarImagensEvento,
+    buscarArquivoImagemEvento
 } from "../services/servicoEvento.js";
 import { exigirAutenticacao } from "../services/servicoAutenticacao.js";
 
@@ -217,6 +218,26 @@ export async function ListarImagensEvento(requisicao, resposta) {
     } catch (erro) {
         return resposta.status(400).json({
             mensagem: erro.message
+        });
+    }
+}
+
+export async function ServirImagemEvento(requisicao, resposta) {
+    try {
+        const imagemId = Number(requisicao.params.imagemId);
+        const arquivo = await buscarArquivoImagemEvento(imagemId);
+
+        if (arquivo.redirectUrl) {
+            return resposta.redirect(arquivo.redirectUrl);
+        }
+
+        resposta.setHeader("Content-Type", arquivo.contentType);
+        resposta.setHeader("Cache-Control", "public, max-age=86400");
+        resposta.setHeader("X-Content-Type-Options", "nosniff");
+        return resposta.status(200).send(arquivo.buffer);
+    } catch (erro) {
+        return resposta.status(erro.status || 404).json({
+            mensagem: erro.message || "Imagem do evento não encontrada."
         });
     }
 }

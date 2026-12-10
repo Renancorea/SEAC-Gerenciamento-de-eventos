@@ -61,29 +61,30 @@ function validarRequisitosSenha(senha) {
 function atualizarDicaSenha(mostrarErroSeIncompleta = false) {
     const senha = senhaInput.value;
     if (!senha) {
-        definirDica(
-            dicaSenha,
-            mostrarErroSeIncompleta ? senhaInput : null,
-            "Mínimo 8 caracteres, 1 número e 1 caractere especial (@, #, !, $, %).",
-            mostrarErroSeIncompleta ? "erro" : ""
-        );
-        if (!mostrarErroSeIncompleta) senhaInput.classList.remove("campo-invalido");
+        if (mostrarErroSeIncompleta) {
+            definirDica(
+                dicaSenha,
+                senhaInput,
+                "Informe uma senha com mínimo de 8 caracteres, 1 número e 1 caractere especial.",
+                "erro"
+            );
+        } else {
+            definirDica(dicaSenha, senhaInput, "", "");
+        }
         return false;
     }
 
     const faltam = validarRequisitosSenha(senha);
     if (faltam.length === 0) {
-        definirDica(dicaSenha, senhaInput, "Senha atende a todos os requisitos.", "ok");
+        definirDica(dicaSenha, senhaInput, "", "");
         return true;
     }
 
-    definirDica(
-        dicaSenha,
-        mostrarErroSeIncompleta ? senhaInput : null,
-        `Falta: ${faltam.join(", ")}.`,
-        mostrarErroSeIncompleta ? "erro" : ""
-    );
-    if (!mostrarErroSeIncompleta) senhaInput.classList.remove("campo-invalido");
+    if (mostrarErroSeIncompleta || dicaSenha?.classList.contains("erro")) {
+        definirDica(dicaSenha, senhaInput, `Falta: ${faltam.join(", ")}.`, "erro");
+    } else {
+        definirDica(dicaSenha, senhaInput, "", "");
+    }
     return false;
 }
 
@@ -91,15 +92,22 @@ function atualizarDicaConfirmar(mostrarErro = false) {
     const senha = senhaInput.value;
     const confirmar = confirmarInput.value;
     if (!confirmar) {
-        definirDica(dicaConfirmar, mostrarErro ? confirmarInput : null, mostrarErro ? "Confirme sua senha." : "", mostrarErro ? "erro" : "");
-        if (!mostrarErro) confirmarInput.classList.remove("campo-invalido");
+        if (mostrarErro) {
+            definirDica(dicaConfirmar, confirmarInput, "Confirme sua senha.", "erro");
+        } else {
+            definirDica(dicaConfirmar, confirmarInput, "", "");
+        }
         return false;
     }
     if (confirmar !== senha) {
-        definirDica(dicaConfirmar, confirmarInput, "As senhas não coincidem.", "erro");
+        if (mostrarErro || dicaConfirmar?.classList.contains("erro")) {
+            definirDica(dicaConfirmar, confirmarInput, "As senhas não coincidem.", "erro");
+        } else {
+            definirDica(dicaConfirmar, confirmarInput, "", "");
+        }
         return false;
     }
-    definirDica(dicaConfirmar, confirmarInput, "As senhas coincidem.", "ok");
+    definirDica(dicaConfirmar, confirmarInput, "", "");
     return true;
 }
 
@@ -113,29 +121,27 @@ function atualizarDicaIdentificacao(mostrarErroSeIncompleta = false, caracteresR
             return false;
         }
         if (/^\d{8}$/.test(valor)) {
-            definirDica(dicaIdentificacao, identificacao, "SIAPE válido (8/8 dígitos).", "ok");
+            definirDica(dicaIdentificacao, identificacao, "", "");
             return true;
         }
         if (mostrarErroSeIncompleta) {
-            definirDica(dicaIdentificacao, identificacao, `O SIAPE deve ter exatamente 8 dígitos numéricos (${valor.length}/8).`, "erro");
+            definirDica(dicaIdentificacao, identificacao, "O SIAPE deve ter exatamente 8 dígitos numéricos.", "erro");
             return false;
         }
-        definirDica(dicaIdentificacao, null, `${valor.length}/8 dígitos numéricos`, "");
-        identificacao.classList.remove("campo-invalido");
+        definirDica(dicaIdentificacao, identificacao, "", "");
         return false;
     }
 
     const tamanho = valor.trim().length;
     if (tamanho > LIMITES_CADASTRO.MATRICULA_MAX) {
-        definirDica(dicaIdentificacao, identificacao, `Máximo de ${LIMITES_CADASTRO.MATRICULA_MAX} caracteres.`, "erro");
+        definirDica(dicaIdentificacao, identificacao, `A matrícula deve ter no máximo ${LIMITES_CADASTRO.MATRICULA_MAX} caracteres.`, "erro");
         return false;
     }
     if (mostrarErroSeIncompleta && tamanho === 0) {
         definirDica(dicaIdentificacao, identificacao, "Informe sua matrícula.", "erro");
         return false;
     }
-    definirDica(dicaIdentificacao, null, tamanho >= 40 ? `${tamanho}/${LIMITES_CADASTRO.MATRICULA_MAX} caracteres` : "", "");
-    identificacao.classList.remove("campo-invalido");
+    definirDica(dicaIdentificacao, identificacao, "", "");
     return tamanho > 0;
 }
 
@@ -170,10 +176,9 @@ atualizarIdentificacao();
 nomeInput.addEventListener("input", () => {
     const len = nomeInput.value.length;
     if (len > LIMITES_CADASTRO.NOME_MAX) {
-        definirDica(dicaNome, nomeInput, `Máximo de ${LIMITES_CADASTRO.NOME_MAX} caracteres.`, "erro");
-    } else {
-        definirDica(dicaNome, null, len >= 80 ? `${len}/${LIMITES_CADASTRO.NOME_MAX} caracteres` : "", "");
-        nomeInput.classList.remove("campo-invalido");
+        definirDica(dicaNome, nomeInput, `O nome deve ter no máximo ${LIMITES_CADASTRO.NOME_MAX} caracteres.`, "erro");
+    } else if (nomeInput.value.trim().length > 0 || !dicaNome?.classList.contains("erro")) {
+        definirDica(dicaNome, nomeInput, "", "");
     }
 });
 
@@ -200,16 +205,15 @@ identificacao.addEventListener("blur", () => {
 emailInput.addEventListener("input", () => {
     const len = emailInput.value.length;
     if (len > LIMITES_CADASTRO.EMAIL_MAX) {
-        definirDica(dicaEmail, emailInput, `Máximo de ${LIMITES_CADASTRO.EMAIL_MAX} caracteres.`, "erro");
+        definirDica(dicaEmail, emailInput, `O e-mail deve ter no máximo ${LIMITES_CADASTRO.EMAIL_MAX} caracteres.`, "erro");
     } else {
-        definirDica(dicaEmail, null, "", "");
-        emailInput.classList.remove("campo-invalido");
+        definirDica(dicaEmail, emailInput, "", "");
     }
 });
 
 senhaInput.addEventListener("input", () => {
     atualizarDicaSenha(false);
-    if (confirmarInput.value) atualizarDicaConfirmar(true);
+    if (confirmarInput.value) atualizarDicaConfirmar(false);
 });
 
 senhaInput.addEventListener("blur", () => {
@@ -217,7 +221,11 @@ senhaInput.addEventListener("blur", () => {
 });
 
 confirmarInput.addEventListener("input", () => {
-    atualizarDicaConfirmar(Boolean(confirmarInput.value));
+    atualizarDicaConfirmar(false);
+});
+
+confirmarInput.addEventListener("blur", () => {
+    if (confirmarInput.value.length > 0) atualizarDicaConfirmar(true);
 });
 
 formulario.addEventListener("submit", async function (event) {

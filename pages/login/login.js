@@ -71,20 +71,20 @@ function atualizarDicaIdentificacaoLogin(mostrarErro = false, caracteresRemovido
             return false;
         }
         if (/^\d{8}$/.test(val)) {
-            definirDicaLogin("SIAPE válido (8/8 dígitos).", "ok");
+            definirDicaLogin("", "");
             return true;
         }
         if (mostrarErro) {
-            definirDicaLogin(`O SIAPE deve ter exatamente 8 dígitos numéricos (${val.length}/8).`, "erro");
+            definirDicaLogin("O SIAPE deve ter exatamente 8 dígitos numéricos.", "erro");
             return false;
         }
-        definirDicaLogin(val.length > 0 ? `${val.length}/8 dígitos numéricos` : "", "");
+        definirDicaLogin("", "");
         return false;
     }
 
     const tamanho = val.trim().length;
     if (tamanho > LIMITES_LOGIN.MATRICULA_MAX) {
-        definirDicaLogin(`Máximo de ${LIMITES_LOGIN.MATRICULA_MAX} caracteres.`, "erro");
+        definirDicaLogin(`A matrícula deve ter no máximo ${LIMITES_LOGIN.MATRICULA_MAX} caracteres.`, "erro");
         return false;
     }
     if (mostrarErro && tamanho === 0) {
@@ -135,6 +135,12 @@ identificacao.addEventListener("input", () => {
         atualizarDicaIdentificacaoLogin(false, houveInvalidos);
     } else {
         atualizarDicaIdentificacaoLogin(false, false);
+    }
+});
+
+identificacao.addEventListener("blur", () => {
+    if (identificacao.value.length > 0) {
+        atualizarDicaIdentificacaoLogin(true, false);
     }
 });
 

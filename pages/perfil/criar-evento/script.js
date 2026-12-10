@@ -116,8 +116,7 @@
   const atividadeHorarioInput = document.getElementById("atividadeHorario");
   const btnAdicionarAtividade = document.getElementById("btnAdicionarAtividade");
   const atividadesVazio = document.getElementById("atividadesVazio");
-  const tabelaAtividadesBox = document.getElementById("tabelaAtividadesBox");
-  const corpoAtividades = document.getElementById("corpoAtividades");
+  const listaAtividadesCards = document.getElementById("listaAtividadesCards");
   const descricaoInput = document.getElementById("descricao");
   const vagasInput = document.getElementById("vagas");
   const dicaNomeEvento = document.getElementById("dicaNomeEvento");
@@ -125,35 +124,50 @@
   const dicaAtividadesEvento = document.getElementById("dicaAtividadesEvento");
   const dicaDescricaoEvento = document.getElementById("dicaDescricaoEvento");
 
-  const DICA_ATIVIDADES_PADRAO = 'Informe o nome e o horário (HH:MM) e clique em "Adicionar atividade".';
   const atividadesLista = [];
+
+  function definirErroCampo(input, dica, textoErro = "") {
+    const temErro = Boolean(textoErro);
+    if (dica) {
+      dica.textContent = textoErro;
+      dica.classList.toggle("erro", temErro);
+    }
+    if (input) {
+      input.classList.toggle("campo-invalido", temErro);
+    }
+  }
 
   function atualizarDicaAtividade(texto, erro = false) {
     if (!dicaAtividadesEvento) return;
-    dicaAtividadesEvento.textContent = texto || DICA_ATIVIDADES_PADRAO;
-    dicaAtividadesEvento.classList.toggle("erro", Boolean(erro));
+    dicaAtividadesEvento.textContent = erro ? texto : "";
+    dicaAtividadesEvento.classList.toggle("erro", Boolean(erro && texto));
   }
 
   function renderizarAtividades() {
-    if (!corpoAtividades || !tabelaAtividadesBox || !atividadesVazio) return;
-    corpoAtividades.replaceChildren();
+    if (!listaAtividadesCards || !atividadesVazio) return;
+    listaAtividadesCards.replaceChildren();
 
     const vazia = atividadesLista.length === 0;
-    tabelaAtividadesBox.hidden = vazia;
+    listaAtividadesCards.hidden = vazia;
     atividadesVazio.hidden = !vazia;
 
     if (vazia) return;
 
     atividadesLista.forEach((atividade, idx) => {
-      const tr = document.createElement("tr");
+      const card = document.createElement("div");
+      card.className = "atividade-card";
 
-      const tdNome = document.createElement("td");
-      tdNome.textContent = atividade.nome;
+      const nomeEl = document.createElement("span");
+      nomeEl.className = "atividade-card-nome";
+      nomeEl.textContent = atividade.nome;
 
-      const tdHorario = document.createElement("td");
-      tdHorario.textContent = atividade.horario;
+      const meta = document.createElement("div");
+      meta.className = "atividade-card-meta";
 
-      const tdAcao = document.createElement("td");
+      const horarioEl = document.createElement("span");
+      horarioEl.className = "atividade-card-horario";
+      horarioEl.textContent = atividade.horario;
+
       const btnRemover = document.createElement("button");
       btnRemover.type = "button";
       btnRemover.className = "btn-remover-atividade";
@@ -165,9 +179,9 @@
         renderizarAtividades();
       });
 
-      tdAcao.append(btnRemover);
-      tr.append(tdNome, tdHorario, tdAcao);
-      corpoAtividades.append(tr);
+      meta.append(horarioEl, btnRemover);
+      card.append(nomeEl, meta);
+      listaAtividadesCards.append(card);
     });
   }
 
@@ -177,7 +191,7 @@
 
     atividadeNomeInput?.classList.remove("campo-invalido");
     atividadeHorarioInput?.classList.remove("campo-invalido");
-    atualizarDicaAtividade(DICA_ATIVIDADES_PADRAO, false);
+    atualizarDicaAtividade("", false);
 
     if (!nomeAtiv) {
       atividadeNomeInput?.classList.add("campo-invalido");
@@ -217,25 +231,24 @@
     });
     campo?.addEventListener("input", () => {
       campo.classList.remove("campo-invalido");
-      if (dicaAtividadesEvento?.classList.contains("erro")) {
-        atualizarDicaAtividade(DICA_ATIVIDADES_PADRAO, false);
-      }
+      atualizarDicaAtividade("", false);
     });
   });
   renderizarAtividades();
 
-  function atualizarContador(input, dica, max) {
-    if (!input || !dica) return;
+  function validarLimiteAoDigitar(input, dica, max, rotulo) {
+    if (!input) return;
     const len = input.value.length;
-    const excedeu = len > max;
-    dica.textContent = `${len}/${max} caracteres`;
-    dica.classList.toggle("erro", excedeu);
-    input.classList.toggle("campo-invalido", excedeu);
+    if (len > max) {
+      definirErroCampo(input, dica, `O ${rotulo} deve ter no máximo ${max} caracteres.`);
+    } else if (len > 0 || !dica?.classList.contains("erro")) {
+      definirErroCampo(input, dica, "");
+    }
   }
 
-  nomeEventoInput?.addEventListener("input", () => atualizarContador(nomeEventoInput, dicaNomeEvento, 100));
-  localInput?.addEventListener("input", () => atualizarContador(localInput, dicaLocalEvento, 100));
-  descricaoInput?.addEventListener("input", () => atualizarContador(descricaoInput, dicaDescricaoEvento, 5000));
+  nomeEventoInput?.addEventListener("input", () => validarLimiteAoDigitar(nomeEventoInput, dicaNomeEvento, 100, "nome do evento"));
+  localInput?.addEventListener("input", () => validarLimiteAoDigitar(localInput, dicaLocalEvento, 100, "local do evento"));
+  descricaoInput?.addEventListener("input", () => validarLimiteAoDigitar(descricaoInput, dicaDescricaoEvento, 5000, "texto da descrição"));
   vagasInput?.addEventListener("input", () => vagasInput.classList.remove("campo-invalido"));
 
   form.addEventListener("submit", async (event) => {
@@ -252,20 +265,40 @@
     const descricao = descricaoInput.value.trim();
     const vagas = Number(vagasInput.value);
 
+    definirErroCampo(nomeEventoInput, dicaNomeEvento, "");
+    definirErroCampo(localInput, dicaLocalEvento, "");
+    definirErroCampo(descricaoInput, dicaDescricaoEvento, "");
+
+    if (!nomeEvento) {
+      definirErroCampo(nomeEventoInput, dicaNomeEvento, "Informe o nome do evento.");
+    } else if (nomeEvento.length > 100) {
+      definirErroCampo(nomeEventoInput, dicaNomeEvento, "O nome do evento deve ter no máximo 100 caracteres.");
+    }
+
+    if (!local) {
+      definirErroCampo(localInput, dicaLocalEvento, "Informe o local do evento.");
+    } else if (local.length > 100) {
+      definirErroCampo(localInput, dicaLocalEvento, "O local do evento deve ter no máximo 100 caracteres.");
+    }
+
+    if (!descricao) {
+      definirErroCampo(descricaoInput, dicaDescricaoEvento, "Informe a descrição do evento.");
+    } else if (descricao.length > 5000) {
+      definirErroCampo(descricaoInput, dicaDescricaoEvento, "A descrição do evento deve ter no máximo 5000 caracteres.");
+    }
+
     if (!nomeEvento || !tipo || !local || !data || !inicio || !termino || !descricao) {
       mensagem.textContent = "Preencha todos os campos obrigatórios.";
       return;
     }
 
     if (nomeEvento.length > 100) {
-      nomeEventoInput.classList.add("campo-invalido");
       mensagem.textContent = "O nome do evento deve ter no máximo 100 caracteres.";
       nomeEventoInput.focus();
       return;
     }
 
     if (local.length > 100) {
-      localInput.classList.add("campo-invalido");
       mensagem.textContent = "O local do evento deve ter no máximo 100 caracteres.";
       localInput.focus();
       return;
@@ -277,7 +310,6 @@
     }
 
     if (descricao.length > 5000) {
-      descricaoInput.classList.add("campo-invalido");
       mensagem.textContent = "A descrição do evento deve ter no máximo 5000 caracteres.";
       descricaoInput.focus();
       return;

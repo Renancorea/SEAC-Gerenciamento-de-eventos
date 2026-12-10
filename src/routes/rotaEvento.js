@@ -10,7 +10,8 @@ import {
     FiltrarEventos,
     UploadImagemEvento,
     DeletarImagemEvento,
-    ListarImagensEvento
+    ListarImagensEvento,
+    ServirImagemEvento
 } from "../controllers/controladorEvento.js";
 
 const router = Router();
@@ -20,6 +21,7 @@ router.get("/meus", ListarMeusEventos);
 router.get("/pesquisar", PesquisarEventos);
 router.get("/filtrar", FiltrarEventos);
 router.get("/detalhes/:id", ListarDetalhesEventos);
+router.get("/imagens/:imagemId/arquivo", ServirImagemEvento);
 router.put("/editar/:id", EditarEvento);
 router.delete("/deletar/:id", DeletarEvento);
 router.post("/:id/imagem", UploadImagemEvento);

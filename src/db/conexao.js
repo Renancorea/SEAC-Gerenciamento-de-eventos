@@ -146,8 +146,8 @@ function toBoolean(val) {
 function executarSqlEmMemoria(sql, valores = []) {
     const normalSql = sql.replace(/\s+/g, " ").trim();
 
-    // DDL
-    if (/^CREATE TABLE/i.test(normalSql)) {
+    // DDL / Metadata
+    if (/^(CREATE TABLE|ALTER TABLE)/i.test(normalSql) || /INFORMATION_SCHEMA\.COLUMNS/i.test(normalSql)) {
         return [];
     }
 

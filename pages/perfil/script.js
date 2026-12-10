@@ -53,7 +53,7 @@
     return img;
   }
 
-  function criarItem(tituloTexto, subtituloTexto, acoes = [], aoAbrir = null, iconeArquivo = "iconLocal.png") {
+  function criarItem(tituloTexto, subtituloTexto, acoes = [], aoAbrir = null, iconeArquivo = "iconEvento.png") {
     const item = document.createElement("article");
     item.className = aoAbrir ? "item clicavel" : "item";
 
@@ -136,7 +136,7 @@
         btnAbrir.href = urlDetalhes;
         btnAbrir.textContent = "Ver evento";
 
-        listaEventos.append(criarItem(ins.nomeEvento, sub, [btnAbrir], abrir, "iconLocal.png"));
+        listaEventos.append(criarItem(ins.nomeEvento, sub, [btnAbrir], abrir, "iconEvento.png"));
       });
     } catch (erro) {
       const errEl = document.createElement("p");

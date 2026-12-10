@@ -36,7 +36,6 @@
   const PREVIEW_PADRAO = "../../../assets/fundoFloresta.png";
   const TAMANHO_MAX_IMAGEM = 3 * 1024 * 1024;
   const TIPOS_IMAGEM_PERMITIDOS = new Set(["image/png", "image/jpeg", "image/jpg", "image/webp"]);
-  const DICA_ATIVIDADES_MODAL = "Informe o nome e o horário (HH:MM) para adicionar uma atividade.";
 
   let estadoImagemEdicao = {
     originalUrl: null,
@@ -123,46 +122,70 @@
   function atualizarDicaAtividadesModal(texto, erro = false) {
     const dica = $("dicaEditarAtividades");
     if (!dica) return;
-    dica.textContent = texto || DICA_ATIVIDADES_MODAL;
-    dica.classList.toggle("erro", Boolean(erro));
+    dica.textContent = erro ? texto : "";
+    dica.classList.toggle("erro", Boolean(erro && texto));
+  }
+
+  function formatarNomeAcaoEdicao(atividade) {
+    const nomeLimpo = String(atividade.nome || "").trim();
+    const horarioLimpo = String(atividade.horario || "").trim();
+    return horarioLimpo ? `${nomeLimpo} — ${horarioLimpo}` : nomeLimpo;
   }
 
   function renderizarAtividadesEdicao() {
-    const corpo = $("editarCorpoAtividades");
-    const box = $("editarTabelaAtividadesBox");
+    const container = $("editarListaAtividadesCards");
     const vazio = $("editarAtividadesVazio");
-    if (!corpo || !box || !vazio) return;
+    if (!container || !vazio) return;
 
-    corpo.replaceChildren();
+    container.replaceChildren();
     const semItens = atividadesEdicao.length === 0;
-    box.hidden = semItens;
+    container.hidden = semItens;
     vazio.hidden = !semItens;
     if (semItens) return;
 
     atividadesEdicao.forEach((atividade, idx) => {
-      const tr = document.createElement("tr");
+      const card = document.createElement("div");
+      card.className = "atividade-card-edicao";
 
-      const tdNome = document.createElement("td");
-      tdNome.textContent = atividade.nome;
+      const inputNome = document.createElement("input");
+      inputNome.type = "text";
+      inputNome.maxLength = 92;
+      inputNome.value = atividade.nome || "";
+      inputNome.placeholder = "Nome da atividade";
+      inputNome.setAttribute("aria-label", `Nome da atividade ${idx + 1}`);
+      inputNome.addEventListener("input", () => {
+        atividade.nome = inputNome.value;
+        inputNome.classList.remove("campo-invalido");
+        if ($("dicaEditarAtividades")?.classList.contains("erro")) {
+          atualizarDicaAtividadesModal("", false);
+        }
+      });
 
-      const tdHorario = document.createElement("td");
-      tdHorario.textContent = atividade.horario || "—";
+      const inputHorario = document.createElement("input");
+      inputHorario.type = "time";
+      inputHorario.value = atividade.horario || "";
+      inputHorario.setAttribute("aria-label", `Horário da atividade ${idx + 1}`);
+      inputHorario.addEventListener("input", () => {
+        atividade.horario = inputHorario.value;
+        inputHorario.classList.remove("campo-invalido");
+        if ($("dicaEditarAtividades")?.classList.contains("erro")) {
+          atualizarDicaAtividadesModal("", false);
+        }
+      });
 
-      const tdAcao = document.createElement("td");
       const btnRemover = document.createElement("button");
       btnRemover.type = "button";
       btnRemover.className = "btn-remover-atividade-modal";
       btnRemover.textContent = "X";
-      btnRemover.title = `Remover atividade ${atividade.nome}`;
-      btnRemover.setAttribute("aria-label", `Remover atividade ${atividade.nome}`);
+      btnRemover.title = `Remover atividade ${atividade.nome || ""}`.trim();
+      btnRemover.setAttribute("aria-label", `Remover atividade ${atividade.nome || idx + 1}`);
       btnRemover.addEventListener("click", () => {
         atividadesEdicao.splice(idx, 1);
         renderizarAtividadesEdicao();
       });
 
-      tdAcao.append(btnRemover);
-      tr.append(tdNome, tdHorario, tdAcao);
-      corpo.append(tr);
+      card.append(inputNome, inputHorario, btnRemover);
+      container.append(card);
     });
   }
 
@@ -174,7 +197,7 @@
 
     campoNome?.classList.remove("campo-invalido");
     campoHorario?.classList.remove("campo-invalido");
-    atualizarDicaAtividadesModal(DICA_ATIVIDADES_MODAL, false);
+    atualizarDicaAtividadesModal("", false);
 
     if (!nomeAtiv) {
       campoNome?.classList.add("campo-invalido");
@@ -197,7 +220,13 @@
       return;
     }
 
-    atividadesEdicao.push({ acaoId: null, nome: nomeAtiv, horario: horarioAtiv });
+    atividadesEdicao.push({
+      acaoId: null,
+      nome: nomeAtiv,
+      horario: horarioAtiv,
+      horarioOriginal: horarioAtiv,
+      originalNome: null
+    });
     if (campoNome) campoNome.value = "";
     if (campoHorario) campoHorario.value = "";
     renderizarAtividadesEdicao();
@@ -214,9 +243,7 @@
     });
     campo?.addEventListener("input", () => {
       campo.classList.remove("campo-invalido");
-      if ($("dicaEditarAtividades")?.classList.contains("erro")) {
-        atualizarDicaAtividadesModal(DICA_ATIVIDADES_MODAL, false);
-      }
+      atualizarDicaAtividadesModal("", false);
     });
   });
 
@@ -310,7 +337,7 @@
     if ($("editarAtividadeHorario")) $("editarAtividadeHorario").value = "";
     $("editarAtividadeNome")?.classList.remove("campo-invalido");
     $("editarAtividadeHorario")?.classList.remove("campo-invalido");
-    atualizarDicaAtividadesModal(DICA_ATIVIDADES_MODAL, false);
+    atualizarDicaAtividadesModal("", false);
 
     acoesOriginaisIds = new Set();
     atividadesEdicao = [];
@@ -329,7 +356,9 @@
         return {
           acaoId: Number(a.acaoId),
           nome: parsed.nome,
-          horario: parsed.horario
+          horario: parsed.horario,
+          horarioOriginal: parsed.horario,
+          originalNome: String(a.nome || "").trim()
         };
       });
       renderizarAtividadesEdicao();
@@ -392,7 +421,7 @@
       const icone = document.createElement("div");
       icone.className = "icone-item";
       const img = document.createElement("img");
-      img.src = "../../../assets/iconLocal.png";
+      img.src = "../../../assets/iconEvento.png";
       img.alt = "";
       icone.append(img);
 
@@ -518,6 +547,29 @@
       return;
     }
 
+    for (let i = 0; i < atividadesEdicao.length; i++) {
+      const ativ = atividadesEdicao[i];
+      const nomeAtiv = String(ativ.nome || "").trim();
+      const horarioAtiv = String(ativ.horario || "").trim();
+
+      if (!nomeAtiv) {
+        atualizarDicaAtividadesModal("Informe o nome de todas as atividades cadastradas.", true);
+        erroEdicao.textContent = "Informe o nome de todas as atividades antes de salvar.";
+        return;
+      }
+      if (nomeAtiv.length > 92) {
+        atualizarDicaAtividadesModal("O nome de cada atividade deve ter no máximo 92 caracteres.", true);
+        erroEdicao.textContent = "O nome de cada atividade deve ter no máximo 92 caracteres.";
+        return;
+      }
+      const exigeHorario = !ativ.acaoId || Boolean(ativ.horarioOriginal) || horarioAtiv !== "";
+      if (exigeHorario && !/^([01]\d|2[0-3]):[0-5]\d$/.test(horarioAtiv)) {
+        atualizarDicaAtividadesModal(`Informe um horário válido (HH:MM) para a atividade "${nomeAtiv}".`, true);
+        erroEdicao.textContent = "Verifique o horário das atividades antes de salvar.";
+        return;
+      }
+    }
+
     const btnSalvar = $("salvarEdicao");
     btnSalvar.disabled = true;
 
@@ -553,6 +605,9 @@
         atividadesEdicao.filter((a) => a.acaoId).map((a) => Number(a.acaoId))
       );
       const idsRemover = [...acoesOriginaisIds].filter((id) => !idsMantidos.has(id));
+      const atividadesEditadas = atividadesEdicao.filter(
+        (a) => a.acaoId && formatarNomeAcaoEdicao(a) !== a.originalNome
+      );
       const novasAtividades = atividadesEdicao.filter((a) => !a.acaoId);
 
       if (idsRemover.length > 0) {
@@ -563,13 +618,26 @@
         );
       }
 
+      if (atividadesEditadas.length > 0) {
+        await Promise.all(
+          atividadesEditadas.map((atividade) =>
+            SEACApi.apiRequest(`/acoes/${atividade.acaoId}`, {
+              method: "PUT",
+              body: JSON.stringify({
+                nome: formatarNomeAcaoEdicao(atividade)
+              })
+            })
+          )
+        );
+      }
+
       if (novasAtividades.length > 0) {
         await Promise.all(
           novasAtividades.map((atividade) =>
             SEACApi.apiRequest("/acoes", {
               method: "POST",
               body: JSON.stringify({
-                nome: `${atividade.nome} — ${atividade.horario}`,
+                nome: formatarNomeAcaoEdicao(atividade),
                 eventoId: eventoEmEdicaoId
               })
             })

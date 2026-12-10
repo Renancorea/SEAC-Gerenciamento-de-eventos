@@ -4,6 +4,16 @@ import crypto from "crypto";
 import { executar } from "../db/conexao.js";
 import { LIMITES } from "../utils/validacao.js";
 
+function normalizarUrlImagemEvento(img) {
+    if (!img || !img.caminho) return null;
+    const caminho = String(img.caminho).trim();
+    if (!caminho) return null;
+    if (caminho.startsWith("data:image/")) {
+        return `/api/eventos/imagens/${Number(img.imagemId)}/arquivo`;
+    }
+    return caminho;
+}
+
 async function enriquecerEventos(listaEventos) {
     if (!listaEventos || listaEventos.length === 0) return [];
 
@@ -26,7 +36,10 @@ async function enriquecerEventos(listaEventos) {
 
     const mapaImagens = new Map();
     for (const img of imagens) {
-        mapaImagens.set(Number(img.eventoId), img.caminho);
+        const urlNormalizada = normalizarUrlImagemEvento(img);
+        if (urlNormalizada) {
+            mapaImagens.set(Number(img.eventoId), urlNormalizada);
+        }
     }
 
     return listaEventos.map(ev => {
@@ -204,7 +217,10 @@ export async function listarDetalhesEvento(idEvento) {
         evento: eventoEnriquecido,
         organizador: organizadorResultado[0] || null,
         acoes: acoesResultado || [],
-        imagens: imagensResultado || []
+        imagens: (imagensResultado || []).map((img) => ({
+            ...img,
+            caminho: normalizarUrlImagemEvento(img)
+        }))
     };
 }
 
@@ -540,17 +556,10 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
         [eid]
     );
 
-    let caminhoPublico = await uploadImagemCloudinary(imagemBase64, `evento-${eid}-${sufixoUnico}`);
+    let caminhoArmazenado = await uploadImagemCloudinary(imagemBase64, `evento-${eid}-${sufixoUnico}`);
 
-    if (!caminhoPublico) {
-        const baseUploads = process.env.UPLOADS_DIR
-            ? path.resolve(process.env.UPLOADS_DIR)
-            : path.resolve("./uploads");
-
-        if (process.env.NODE_ENV === "production" && !process.env.UPLOADS_DIR) {
-            console.warn("[SEAC] Aviso: CLOUDINARY_* e UPLOADS_DIR não configurados em produção; imagens locais podem ser perdidas ao reiniciar o container.");
-        }
-
+    if (!caminhoArmazenado && process.env.UPLOADS_DIR) {
+        const baseUploads = path.resolve(process.env.UPLOADS_DIR);
         const pastaUploads = path.join(baseUploads, "eventos");
         if (!fs.existsSync(pastaUploads)) {
             fs.mkdirSync(pastaUploads, { recursive: true });
@@ -558,7 +567,12 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
 
         const caminhoDisco = path.join(pastaUploads, nomeSeguro);
         fs.writeFileSync(caminhoDisco, buffer);
-        caminhoPublico = `/uploads/eventos/${nomeSeguro}`;
+        caminhoArmazenado = `/uploads/eventos/${nomeSeguro}`;
+    }
+
+    if (!caminhoArmazenado) {
+        const mimeTipo = extensao === "jpg" ? "jpeg" : extensao;
+        caminhoArmazenado = `data:image/${mimeTipo};base64,${buffer.toString("base64")}`;
     }
 
     await executar(
@@ -568,17 +582,22 @@ export async function salvarImagemEvento(idEvento, idOrganizador, dados, isAdmin
 
     const insertRes = await executar(
         `INSERT INTO EventoImagem (nomeImagem, caminho, eventoId) VALUES (?, ?, ?)`,
-        [nomeOriginal, caminhoPublico, eid]
+        [nomeOriginal, caminhoArmazenado, eid]
     );
 
+    const urlPublica = normalizarUrlImagemEvento({
+        imagemId: insertRes.insertId,
+        caminho: caminhoArmazenado
+    });
+
     removerArquivosLocaisEvento(
-        imagensAntigas.filter((img) => img?.caminho && img.caminho !== caminhoPublico)
+        imagensAntigas.filter((img) => img?.caminho && img.caminho !== caminhoArmazenado)
     );
 
     return {
         imagemId: insertRes.insertId,
         nomeImagem: nomeOriginal,
-        caminho: caminhoPublico,
+        caminho: urlPublica,
         eventoId: eid
     };
 }
@@ -625,8 +644,74 @@ export async function listarImagensEvento(idEvento) {
     if (!eid) {
         throw new Error("Identificador do evento não informado.");
     }
-    return await executar(
+    const imagens = await executar(
         `SELECT * FROM EventoImagem WHERE eventoId = ?`,
         [eid]
     );
+    return (imagens || []).map((img) => ({
+        ...img,
+        caminho: normalizarUrlImagemEvento(img)
+    }));
+}
+
+export async function buscarArquivoImagemEvento(imagemId) {
+    const iid = Number(imagemId);
+    if (!iid) {
+        const erro = new Error("Identificador da imagem inválido.");
+        erro.status = 400;
+        throw erro;
+    }
+
+    const resultado = await executar(
+        `SELECT * FROM EventoImagem WHERE imagemId = ?`,
+        [iid]
+    );
+
+    if (!resultado || resultado.length === 0) {
+        const erro = new Error("Imagem do evento não encontrada.");
+        erro.status = 404;
+        throw erro;
+    }
+
+    const img = resultado[0];
+    const caminho = String(img.caminho || "").trim();
+
+    const matchBase64 = caminho.match(/^data:image\/(png|jpeg|jpg|webp);base64,(.+)$/i);
+    if (matchBase64) {
+        const sub = matchBase64[1].toLowerCase() === "jpg" ? "jpeg" : matchBase64[1].toLowerCase();
+        return {
+            contentType: `image/${sub}`,
+            buffer: Buffer.from(matchBase64[2], "base64")
+        };
+    }
+
+    if (/^https?:\/\//i.test(caminho)) {
+        return { redirectUrl: caminho };
+    }
+
+    if (caminho.startsWith("/uploads/eventos/")) {
+        const baseUploads = process.env.UPLOADS_DIR
+            ? path.resolve(process.env.UPLOADS_DIR)
+            : path.resolve("./uploads");
+        const pastaEventos = path.join(baseUploads, "eventos");
+        const nomeArquivo = path.basename(caminho);
+        const caminhoAbsoluto = path.join(pastaEventos, nomeArquivo);
+
+        if (caminhoAbsoluto.startsWith(pastaEventos + path.sep) && fs.existsSync(caminhoAbsoluto)) {
+            const ext = path.extname(nomeArquivo).toLowerCase();
+            const contentType = ext === ".png"
+                ? "image/png"
+                : ext === ".webp"
+                    ? "image/webp"
+                    : "image/jpeg";
+            return {
+                contentType,
+                buffer: fs.readFileSync(caminhoAbsoluto)
+            };
+        }
+    }
+
+    const erro = new Error("Arquivo de imagem não encontrado.");
+    erro.status = 404;
+    throw erro;
 }

@@ -149,12 +149,13 @@ body {
 .campo input.campo-invalido { border-color: #b42318; box-shadow: 0 0 0 2px rgba(180,35,24,.14); }
 .dica-campo {
     display: block;
-    min-height: 15px;
+    min-height: 0;
     margin: 5px 0 0 6px;
     font-size: 12px;
     line-height: 1.3;
     color: var(--texto-suave);
 }
+.dica-campo:empty { display: none; margin: 0; }
 .dica-campo.ok { color: #2f6c27; font-weight: 500; }
 .dica-campo.erro { color: #b42318; font-weight: 500; }
 .campo-nome { margin-bottom: 14px; padding: 0; }

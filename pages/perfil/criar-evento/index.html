@@ -33,7 +33,7 @@
   <form id="formEvento" novalidate>
     <label for="nome">NOME DO EVENTO</label>
     <input id="nome" required maxlength="100" placeholder="Ex: Semana de Tecnologia do IFCE">
-    <small id="dicaNomeEvento" class="dica-campo">0/100 caracteres</small>
+    <small id="dicaNomeEvento" class="dica-campo"></small>
     <div class="duas">
       <div>
         <label for="tipo">TIPO</label>
@@ -46,7 +46,7 @@
       <div>
         <label for="local">LOCAL</label>
         <input id="local" required maxlength="100" placeholder="Ex: Auditório Central">
-        <small id="dicaLocalEvento" class="dica-campo">0/100 caracteres</small>
+        <small id="dicaLocalEvento" class="dica-campo"></small>
       </div>
     </div>
     <label for="atividadeNome">ATIVIDADES (OPCIONAL)</label>
@@ -56,20 +56,9 @@
         <input id="atividadeHorario" type="time" aria-label="Horário da atividade">
         <button type="button" id="btnAdicionarAtividade" class="btn-add-atividade">Adicionar atividade</button>
       </div>
-      <small id="dicaAtividadesEvento" class="dica-campo">Informe o nome e o horário (HH:MM) e clique em "Adicionar atividade".</small>
+      <small id="dicaAtividadesEvento" class="dica-campo"></small>
       <p id="atividadesVazio" class="atividades-vazio">Nenhuma atividade adicionada.</p>
-      <div id="tabelaAtividadesBox" class="tabela-atividades-box" hidden>
-        <table class="tabela-atividades">
-          <thead>
-            <tr>
-              <th>ATIVIDADE</th>
-              <th>HORÁRIO</th>
-              <th>AÇÃO</th>
-            </tr>
-          </thead>
-          <tbody id="corpoAtividades"></tbody>
-        </table>
-      </div>
+      <div id="listaAtividadesCards" class="lista-atividades-cards" hidden></div>
     </div>
     <div class="tres">
       <div><label for="data">DATA</label><input id="data" type="date" required></div>
@@ -78,7 +67,7 @@
     </div>
     <label for="descricao">DESCRIÇÃO</label>
     <textarea id="descricao" required rows="4" maxlength="5000" placeholder="Descreva os objetivos e programação do evento..."></textarea>
-    <small id="dicaDescricaoEvento" class="dica-campo">0/5000 caracteres</small>
+    <small id="dicaDescricaoEvento" class="dica-campo"></small>
     <label for="vagas">NÚMERO DE VAGAS</label>
     <input id="vagas" type="number" min="1" max="100000" step="1" required placeholder="Ex: 80">
     <label for="imagemEvento">IMAGEM DE APRESENTAÇÃO (OPCIONAL)</label>

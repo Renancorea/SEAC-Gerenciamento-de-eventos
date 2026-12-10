@@ -29,7 +29,7 @@
     function resolveBackendUrl(caminho) {
         if (!caminho) return "#";
         const texto = String(caminho).trim();
-        if (/^(https?:\/\/|#|mailto:|blob:)/i.test(texto)) return texto;
+        if (/^(https?:\/\/|#|mailto:|blob:|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(texto)) return texto;
         if (API_ORIGIN && texto.startsWith("/")) {
             return `${API_ORIGIN}${texto}`;
         }
@@ -195,7 +195,7 @@
 
             const capa = document.createElement("div");
             capa.className = `imagem-evento floresta-${(idx % 4) + 1}`;
-            if (ev.imagem && /^(\/|https?:\/\/)/i.test(String(ev.imagem))) {
+            if (ev.imagem && /^(\/|https?:\/\/|data:image\/(png|jpeg|jpg|webp);base64,)/i.test(String(ev.imagem))) {
                 capa.style.backgroundImage = `url("${encodeURI(resolveBackendUrl(ev.imagem))}")`;
             }
 

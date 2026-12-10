@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lilita+One&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 
 :root {
     --verde-header: #0d2916;
@@ -75,13 +75,26 @@ body {
 }
 
 .voltar {
-    color: #dce5d1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(13, 41, 22, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #f8f5e8;
     text-decoration: none;
     font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    backdrop-filter: blur(4px);
+    transition: background .15s, border-color .15s, color .15s;
 }
 
 .voltar:hover {
-    color: var(--verde);
+    background: rgba(13, 41, 22, 0.96);
+    border-color: var(--verde);
+    color: #ffffff;
 }
 
 .titulo-capa {
@@ -95,9 +108,9 @@ body {
 }
 
 .titulo-capa h1 {
-    font-family: 'DM Sans', Arial, sans-serif;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
     font-size: 44px;
-    font-weight: bold;
+    font-weight: 700;
     line-height: 1.1;
     margin: 0;
     color: #fff;
@@ -397,10 +410,38 @@ body {
     padding: 0;
     margin: 0;
     display: grid;
-    gap: 9px;
+    gap: 8px;
     font-size: 15px;
-    line-height: 1.55;
+    line-height: 1.45;
     color: #5f665a;
+}
+
+.atividades ul li {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    border-bottom: 1px solid #ece9da;
+}
+
+.atividades ul li:last-child {
+    border-bottom: 0;
+}
+
+.atividades .atividade-nome {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.atividades .atividade-horario {
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: #537b31;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
 }
 
 .rodape {

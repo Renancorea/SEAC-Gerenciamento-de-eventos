@@ -133,7 +133,7 @@ class Tabelas {
         CREATE TABLE IF NOT EXISTS EventoImagem (
             imagemId INT AUTO_INCREMENT PRIMARY KEY,
             nomeImagem VARCHAR(255),
-            caminho VARCHAR(500),
+            caminho MEDIUMTEXT,
             dataEnvio DATETIME DEFAULT CURRENT_TIMESTAMP,
             eventoId INT NOT NULL,
             CONSTRAINT evento_imagem_evento
@@ -144,6 +144,14 @@ class Tabelas {
         );
         `;
         await executar(sql);
+
+        const colunas = await executar(
+            `SELECT DATA_TYPE FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'EventoImagem' AND COLUMN_NAME = 'caminho'`
+        );
+        if (Array.isArray(colunas) && colunas.length > 0 && String(colunas[0].DATA_TYPE || "").toLowerCase() === "varchar") {
+            await executar(`ALTER TABLE EventoImagem MODIFY COLUMN caminho MEDIUMTEXT`);
+        }
+
         console.log("Tabela EventoImagem verificada/criada com sucesso!");
     }
 
